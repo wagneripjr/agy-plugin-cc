@@ -17,16 +17,28 @@ export function addFigure(sum, figure) {
   return next;
 }
 
+const ENDED_BEFORE_RESULT = {
+  'cancel-requested': 'cancelled-before-result',
+  'model-mismatch': 'model-mismatch',
+  'engine-could-not-start': 'engine-not-started',
+  'session-value-in-path-or-home': 'engine-not-started',
+  'no-conversation-to-continue': 'engine-not-started',
+};
+
+function unreported(reason, conversation = null) {
+  return { state: 'unreported', reason, turn: null, conversation };
+}
+
 function resumed(job) {
   return job.argv.includes('--conversation');
 }
 
 export function terminalUsage(job, run) {
-  if (!run.result) return job.usage;
+  if (!run.result) return unreported(ENDED_BEFORE_RESULT[job.reason?.code] ?? 'ended-before-result');
   const printed = run.result.usage;
-  if (!isFigure(printed)) return { state: 'unreported', reason: 'result-without-usage', turn: null, conversation: null };
+  if (!isFigure(printed)) return unreported('result-without-usage');
   if (!resumed(job)) return { state: 'reported', reason: null, turn: { ...printed }, conversation: { ...printed } };
-  if (!run.calls || run.callRejected) return { state: 'unreported', reason: 'turn-not-established', turn: null, conversation: { ...printed } };
+  if (!run.calls || run.callRejected) return unreported('turn-not-established', { ...printed });
   return { state: 'reported', reason: null, turn: { ...run.calls }, conversation: { ...printed } };
 }
 
