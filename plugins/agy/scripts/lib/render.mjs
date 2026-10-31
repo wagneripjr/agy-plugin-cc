@@ -1,4 +1,4 @@
-import { usageReport } from './usage.mjs';
+import { isFigure, usageReport } from './usage.mjs';
 
 export function report(job) {
   const succeeded = job.state === 'succeeded';
@@ -14,6 +14,12 @@ export function report(job) {
 function proofLine({ verification, unverifiedReason, markedStepIdx, stepsBefore, stepsAfter }) {
   const steps = `marked step ${markedStepIdx ?? 'none'}; steps ${stepsBefore} before, ${stepsAfter ?? 'unreadable'} after`;
   return verification === 'verified' ? `Proof: verified; ${steps}` : `Proof: unverified (${unverifiedReason}); ${steps}`;
+}
+
+function usageLine({ state, reason, turn }) {
+  if (state === 'unreported') return `Usage: unreported (${reason})`;
+  const counts = isFigure(turn) ? Object.entries(turn).map(([category, count]) => `${category} ${count}`) : [];
+  return counts.length > 0 ? `Usage: ${state}; this turn: ${counts.join(', ')}` : `Usage: ${state}`;
 }
 
 function findingLines({ findings, summary }) {
@@ -56,6 +62,7 @@ export function renderJob(job, { json = false, body = true } = {}) {
   const engineModel = shown.engine.model ? `${shown.engine.model} (${shown.engine.modelConfirmation})` : 'no confirmation arrived';
   lines.push(`Engine model: ${engineModel}; effort ${shown.engine.effortConfirmation}`);
   if (shown.conversation) lines.push(`Conversation: ${shown.conversation.id} (${shown.conversation.file})`);
+  lines.push(usageLine(shown.usage));
   if (shown.proof?.verification) lines.push(proofLine(shown.proof));
   if (body && shown.response !== null) lines.push('', shown.response);
   if (body && shown.findings) lines.push(...findingLines(shown.findings));
