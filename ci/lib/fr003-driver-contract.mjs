@@ -1,4 +1,4 @@
-//status: Draft
+//status: Approved
 export const DRIVER_MODULES = Object.freeze({
   usage: Object.freeze({ path: 'ci/drivers/fr003-usage-driver.mjs', factory: 'createUsageDriver' }),
 });

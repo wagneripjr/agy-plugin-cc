@@ -1,4 +1,4 @@
-#status: Draft
+#status: Approved
 @FR-003
 Feature: FR-003 A delegated agy run keeps the token usage its turn reported
   A job keeps what its own turn cost, in agy's own token categories and counts, beside the
