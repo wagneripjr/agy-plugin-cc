@@ -51,7 +51,10 @@ the engine moves.
   and `result.duration_seconds` (16.7, then 48.1) are conversation-scoped too.
 - A `step_update` carries `usage` only on an `agent_response` step whose state is `DONE`, and that
   figure is the one model call's own. On the fresh turn, the three calls summed to `result.usage` in
-  every category.
+  every category. On the resumed turn, its one call's figure equaled the growth of `result.usage`.
+  Below, a "per-call event" means such a `step_update`.
+  Every model call in the probe emitted such a step. Whether a call can complete without one is
+  unverified.
 - `total_tokens` equals `input_tokens + output_tokens` in every event observed. It leaves out
   `cache_read_tokens`, and on later calls `cache_read_tokens` exceeds `input_tokens`. Whether
   `thinking_tokens` counts toward `total_tokens` is unverified: every probe call reported 0 thinking
@@ -60,80 +63,127 @@ the engine moves.
 
 ## Contract
 
-1. **A job keeps its own turn's usage.** A job whose run reached a `result` event that carried
-   `usage` records, for each category agy reported, the tokens that job's own turn spent. Each
-   category keeps agy's name and agy's count, unconverted. Summing this figure over every job of one
-   conversation never counts a turn twice. A category agy did not report is absent from the record,
-   never 0.
-2. **The engine's own figure is kept as reported.** Beside the turn's figure, the job keeps
-   `result.usage` exactly as agy printed it, labelled as covering the whole conversation up to and
-   including this turn.
-3. **The usage names its context.** The usage record carries the conversation id, the job's turn
-   within that conversation, the model `init` confirmed, and the effort. The effort is recorded as
-   requested and is marked unconfirmed, as FR-001 contract 1 already does for the job.
-4. **No usage is recorded as unreported.** A job carries usage `unreported` when its run reached no
-   `result` event, when the `result` carried no `usage`, or when the turn's own figure cannot be
-   established from what agy reported. A reason accompanies each case. Unreported is never written
-   as zeros. A job recorded before this requirement reads as unreported. When the turn's own figure
-   is unreported but the conversation's figure arrived, the conversation's figure is still kept.
+1. **A job keeps its own turn's usage.** For each category agy reported, a job records the tokens
+   that job's own turn spent, with agy's category name and agy's count, unconverted. A category agy
+   did not report is absent from the record, never 0. The turn figure comes only from agy's own
+   reports about this run:
+   - On a fresh conversation, the turn figure is the `result` event's usage, because on a fresh
+     conversation that figure covers this turn alone.
+   - On a resumed conversation, the turn figure is the sum, per category, of the per-call usage that
+     this run's own events reported. A resumed run whose events reported no per-call usage has no
+     turn figure.
+
+   No prior job's record enters the turn figure. Summing turn figures over every job of a
+   conversation therefore counts each turn once, whichever prior job each follow-up names.
+2. **The engine's own figure is kept as reported.** Beside the turn figure, the job keeps the
+   `result` event's usage exactly as agy printed it, labelled as covering the whole conversation up
+   to and including this turn.
+3. **The usage names its context.** The usage record carries the conversation id, the model `init`
+   confirmed (absent when the run never reached `init`), and the effort. The effort is recorded as
+   requested and marked unconfirmed, as FR-001 contract 1 already does for the job.
+4. **Usage has three states, and only the final state is terminal.**
+   - `pending`: the job is running. It carries no figure.
+   - `reported`: a turn figure exists.
+   - `unreported`: no turn figure exists. It carries one reason from this set:
+     - `engine-not-started`
+     - `model-mismatch` (the plugin ended the run before `result`)
+     - `cancelled-before-result`
+     - `ended-before-result` (any other run that ended with no `result` event)
+     - `result-without-usage`
+     - `turn-not-established` (a resumed run with no per-call usage, while the conversation figure
+       arrived and is kept)
+     - `recorded-before-usage` (a job record written before this requirement)
+
+   `reported` or `unreported` is assigned together with the job's terminal state and does not change
+   after it. Unreported is never written as zeros.
 5. **The plugin computes no total.** No figure the plugin records or prints adds categories
    together, adds counts from different models, or converts tokens to money. agy's own total
    category appears only where agy reported it, under agy's name.
-6. **Readable after the run.** `result <job-id> --json` and `status --json` carry the job's usage
-   record whatever the job's state. The plain-text `result` shows the turn's usage per category, or
-   says unreported. Reading changes no record. Reading needs neither agy nor the engine process, so
-   it works after the engine has exited, after the session that started the job has ended, and for a
+6. **Readable after the run.** The single-job reports, `result <job-id> --json` and
+   `status <job-id> --json`, carry the job's usage in every state. The no-id listing of FR-002 is
+   unchanged. The plain-text `result` shows the turn figure per category, or the usage state and its
+   reason. Reading changes no record, and it needs neither agy nor the engine process. It therefore
+   works after the engine has exited, after the session that started the job has ended, and for a
    background job.
-7. **Failed and cancelled runs keep what they reported.** A job that failed after a `result` event
-   carrying `usage` keeps that usage, as it would on success. That covers a non-`SUCCESS` status, a
-   schema violation, and a nonzero exit after `SUCCESS`. A cancelled job, or a failed one that ended
-   before its `result` event, is unreported.
+7. **A terminal state never discards reported usage.** A failed or cancelled job whose run reached a
+   `result` event keeps that event's usage, as a succeeded one does. That covers a non-`SUCCESS`
+   status, a schema violation, a nonzero exit after `SUCCESS`, and a cancel that lands after `result`
+   and before the process exits.
 8. **No prompt text.** The usage record carries no part of the prompt or the response, so FR-001's
    rule that the job store holds no prompt text still stands.
 9. **The delegating side gets the job id.** Every report a delegation returns names the job id. That
    holds in the foreground and the background, in plain text and in `--json`, and whether the job
    succeeded, failed or was cancelled. The job id is the only key a reader needs to read this
    job's usage later.
-10. **The read surface is the documented `--json` output.** Contract 6's usage fields are documented
-    as part of the `result --json` and `status --json` shape. The job store's location and layout
-    stay private to the plugin and are not part of this contract.
+10. **The read surface is the documented `--json` output.** Both single-job `--json` reports carry
+    one `usage` object, and its fields are part of their documented shape:
+    - `state`: `"pending"`, `"reported"` or `"unreported"`.
+    - `reason`: one of contract 4's reasons when `state` is `"unreported"`, else `null`.
+    - `turn`: the turn figure, an object from agy's category names to integers. `null` unless
+      `state` is `"reported"`.
+    - `conversation`: the `result` event's usage as agy printed it. `null` when no `result` carried
+      usage.
+    - `conversationId`, `model`, `effort`: strings, or `null` when unknown.
+    - `effortConfirmed`: always `false`.
+
+    The job store's location and layout stay private to the plugin and are not part of this contract.
 
 ## Acceptance
 
 Checks run against the stand-in engine. A live-engine check uses a Gemini model only, never a Claude
 model, and is marked live.
 
-- **Fresh turn.** A task leg and a review leg each succeed, and each stand-in emits a `result` with
-  all five categories. Each job's `--json` usage holds those five values under agy's names as its
-  turn figure, the same values as its conversation figure, the conversation id, turn 1, the
-  confirmed model, and the requested effort marked unconfirmed.
-- **Resumed turn is not double-counted.** A stand-in conversation runs three turns as three jobs, and
-  its `result.usage` grows cumulatively. The sum of the three jobs' turn figures, per category,
-  equals the third job's conversation figure. The second and third jobs' turn figures differ from
-  their conversation figures.
-- **Absent category.** A stand-in `result` that omits the thinking category yields a record with no
-  thinking category, not one set to 0.
-- **Unreported.** Each of these yields usage `unreported` with a distinct reason and no zeros: a run
-  whose engine never started, a run that exited without `result`, a `result` without `usage`, a
-  cancelled run, and a model-mismatch run ended before `result`. A job record written by the
-  previous released version, which has no usage field, reads as unreported through both
-  `result --json` and `status --json`.
-- **Failed with usage.** A `result` with a non-`SUCCESS` status and `usage`, and a review whose output
-  violates the schema, each keep their usage.
-- **No total.** Across every check above, no printed or recorded figure differs from a value the
-  stand-in emitted, except a turn figure derived for a resumed turn.
-- **Readable later.** A background job finishes after the command that started it has returned. Its
-  usage is then read by a new process, with the stand-in gone, and equals what a foreground run of
-  the same stand-in records. The job store is byte-identical before and after the read.
+Every check names what its stand-in emits. Unless a check says otherwise, the stand-in emits, for
+each model call, a per-call event carrying that call's own usage, then one `result` whose usage is the
+conversation's cumulative figure. Every figure is predetermined by the check.
+
+- **Fresh turn.** A task leg and a review leg each succeed. The stand-in emits two calls and a
+  `result` with all five categories. Each job's `usage` reads `state` `"reported"` and `reason`
+  `null`. Its `turn` and its `conversation` each equal the `result`'s five values under agy's
+  names. It also carries the stand-in's conversation id and the `init` model, the requested effort,
+  and `effortConfirmed` `false`.
+- **Resumed turns, linear and branched, are not double-counted.** One stand-in conversation runs four
+  jobs with predetermined per-turn usage. Job 1 is fresh, job 2 follows job 1, job 3 follows job 2,
+  and job 4 follows job 1. Each job's `result` usage is the cumulative figure over every turn run
+  before it, in run order. Each job's `turn` equals its own predetermined per-turn usage, category
+  by category. The sum of the four `turn` figures equals job 4's `conversation`, per category.
+- **Resumed run without per-call usage.** A resumed stand-in emits a `result` carrying usage and no
+  per-call event. The job reads `unreported`, reason `turn-not-established`, `turn` `null`, and
+  `conversation` equal to the `result`'s usage.
+- **Absent category.** A stand-in that omits the thinking category from every event yields `turn`
+  and `conversation` objects with no thinking key, not one set to 0.
+- **Unreported.** Each of these yields `state` `"unreported"`, the named reason, `turn` `null`, and
+  no zero anywhere:
+  - a run whose engine never started: `engine-not-started`
+  - a model-mismatch run ended before `result`: `model-mismatch`
+  - a run cancelled before `result`: `cancelled-before-result`
+  - a stand-in that exits without `result`: `ended-before-result`
+  - a `result` without `usage`: `result-without-usage`
+  - a job record written by the previous released version, read through both single-job `--json`
+    reports: `recorded-before-usage`
+- **Running.** A background job is held running after its first per-call event reports usage. Its
+  `usage` reads `state` `"pending"`, with `turn` and `conversation` `null`.
+- **Failed or cancelled after `result`.** Each of these reads `"reported"` with the `result`'s
+  usage:
+  - a `result` with a non-`SUCCESS` status and `usage`
+  - a review whose output violates the schema
+  - a cancel issued after the stand-in has emitted `result` and before it exits
+- **No total.** Across every check above, every figure in `turn` equals a value the stand-in emitted
+  or a per-category sum of the per-call values the run's own events emitted. Every figure in
+  `conversation` equals a value the stand-in emitted.
+- **Readable later.** A background job and a foreground job run the same stand-in, which emits the
+  same conversation id. The background job finishes after the command that started it has returned.
+  Its `usage` is then read by a new process, with the stand-in gone, and equals the foreground job's
+  `usage` field for field. The job store is byte-identical before and after the read.
 - **No prompt text.** The prompt carries a unique random marker, and the marker appears in no usage
   field.
 - **Job id at delegation.** A foreground task, a foreground review and a background task each return
   a report that names the job id, in plain text and in `--json`. That holds for a succeeded run, a
   failed run and a cancelled one. Reading `result <that id> --json` afterwards returns that job's
   usage record.
-- **Live (gemini).** One fresh turn and one resumed turn against real agy. The first job's turn
-  figure equals its conversation figure. The second job's turn figure plus the first job's turn
-  figure equals the second job's conversation figure, per category.
+- **Live (gemini).** One fresh turn and one resumed turn run against real agy. The first job's
+  `turn` equals its `conversation`. The two jobs' `turn` figures sum to the second job's
+  `conversation`, per category.
 
 ## Out of scope
 
@@ -146,3 +196,5 @@ model, and is marked live.
   turns.
 - Duration and turn count as a cost measure. agy reports both per conversation, and FR-001 already
   records the job's own timing.
+- Usage in the no-id listing of FR-002. A reader holds the job id (contract 9) and reads the
+  single-job report.
