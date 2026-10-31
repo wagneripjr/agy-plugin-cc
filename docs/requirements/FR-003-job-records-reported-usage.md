@@ -6,7 +6,7 @@ title: "FR-003: A delegated agy run keeps the token usage its turn reported"
 description: Every job records, per category and under agy's own names, the tokens its own turn spent, with the conversation id, model and effort, readable after the run; a run whose result carried no usage reads as unreported, never zero.
 derives-from: [hub:R-131]
 adrs: [ADR-001]
-specs: []
+specs: [ci/features/FR-003-*.feature, ci/test-fr003-*.mjs]
 ---
 # FR-003: A delegated agy run keeps the token usage its turn reported
 

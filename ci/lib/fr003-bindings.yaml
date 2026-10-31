@@ -1,0 +1,156 @@
+#status: Draft
+[
+  {
+    "term": "job"
+  },
+  {
+    "term": "job-id"
+  },
+  {
+    "term": "delegation"
+  },
+  {
+    "term": "task"
+  },
+  {
+    "term": "review"
+  },
+  {
+    "term": "background-run"
+  },
+  {
+    "term": "foreground-run"
+  },
+  {
+    "term": "fresh-run"
+  },
+  {
+    "term": "follow-up"
+  },
+  {
+    "term": "conversation"
+  },
+  {
+    "term": "conversation-id"
+  },
+  {
+    "term": "engine"
+  },
+  {
+    "term": "stand-in-engine"
+  },
+  {
+    "term": "installed-engine"
+  },
+  {
+    "term": "stand-in-script"
+  },
+  {
+    "term": "model"
+  },
+  {
+    "term": "model-confirmation"
+  },
+  {
+    "term": "effort"
+  },
+  {
+    "term": "effort-confirmation"
+  },
+  {
+    "term": "per-call-usage"
+  },
+  {
+    "term": "final-result"
+  },
+  {
+    "term": "usage"
+  },
+  {
+    "term": "usage-figure"
+  },
+  {
+    "term": "usage-category"
+  },
+  {
+    "term": "turn-figure"
+  },
+  {
+    "term": "conversation-figure"
+  },
+  {
+    "term": "usage-state"
+  },
+  {
+    "term": "usage-reason"
+  },
+  {
+    "term": "pending-usage"
+  },
+  {
+    "term": "reported-usage"
+  },
+  {
+    "term": "unreported-usage"
+  },
+  {
+    "term": "computed-total"
+  },
+  {
+    "term": "held-engine"
+  },
+  {
+    "term": "engine-release"
+  },
+  {
+    "term": "cancel"
+  },
+  {
+    "term": "job-state"
+  },
+  {
+    "term": "engine-exit-status"
+  },
+  {
+    "term": "findings-schema"
+  },
+  {
+    "term": "result"
+  },
+  {
+    "term": "status"
+  },
+  {
+    "term": "readable-form"
+  },
+  {
+    "term": "machine-readable-form"
+  },
+  {
+    "term": "delegation-report"
+  },
+  {
+    "term": "job-store"
+  },
+  {
+    "term": "job-record"
+  },
+  {
+    "term": "read-only-reading"
+  },
+  {
+    "term": "previous-release"
+  },
+  {
+    "term": "prompt"
+  },
+  {
+    "term": "prompt-marker"
+  },
+  {
+    "term": "live-check"
+  },
+  {
+    "term": "gemini-model"
+  }
+]
