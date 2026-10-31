@@ -1,0 +1,5 @@
+# Roster suites observed GREEN, one per line. Written by agentic-sdlc-gen.mjs --traceability as the union of this file and the launcher evidence; an entry is never removed while its suite is on the roster.
+ci/test-fr001-acceptance.mjs
+ci/test-fr001-static.mjs
+ci/test-fr002-acceptance.mjs
+ci/test-fr003-acceptance.mjs

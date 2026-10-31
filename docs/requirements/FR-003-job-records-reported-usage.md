@@ -1,7 +1,7 @@
 ---
 id: FR-003
 type: Requirement
-status: Approved
+status: Done
 title: "FR-003: A delegated agy run keeps the token usage its turn reported"
 description: Every job records, per category and under agy's own names, the tokens its own turn spent, with the conversation id, model and effort, readable after the run; a run whose result carried no usage reads as unreported, never zero.
 derives-from: [hub:R-131]
