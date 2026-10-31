@@ -4,3 +4,4 @@
 
 * [FR-001 — FR-001: Antigravity is a delegation target beside Codex](FR-001-agy-delegation-target.md) - **Done** — A session hands a review or a task to agy through one plugin, and every agy leg a session runs goes through it, as a tracked, resumable, verifiable job.
 * [FR-002 — FR-002: Status with no job id lists jobs, and result with no job id shows the latest](FR-002-list-and-latest-jobs.md) - **Done** — A session can find its agy jobs without remembering their ids. Status with no id lists the workspace's jobs newest first, and result with no id reports the newest one.
+* [FR-003 — FR-003: A delegated agy run keeps the token usage its turn reported](FR-003-job-records-reported-usage.md) - **Draft** — Every job records, per category and under agy's own names, the tokens its own turn spent, with the conversation id, turn, model and effort, readable after the run; a run whose result carried no usage reads as unreported, never zero.
