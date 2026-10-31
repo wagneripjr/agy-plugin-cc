@@ -3,7 +3,7 @@ id: FR-003
 type: Requirement
 status: Approved
 title: "FR-003: A delegated agy run keeps the token usage its turn reported"
-description: Every job records, per category and under agy's own names, the tokens its own turn spent, with the conversation id, turn, model and effort, readable after the run; a run whose result carried no usage reads as unreported, never zero.
+description: Every job records, per category and under agy's own names, the tokens its own turn spent, with the conversation id, model and effort, readable after the run; a run whose result carried no usage reads as unreported, never zero.
 derives-from: [hub:R-131]
 adrs: [ADR-001]
 specs: []
@@ -65,8 +65,8 @@ the engine moves.
 
 1. **A job keeps its own turn's usage.** For each category agy reported, a job records the tokens
    that job's own turn spent, with agy's category name and agy's count, unconverted. A category agy
-   did not report is absent from the record, never 0. The turn figure comes only from agy's own
-   reports about this run:
+   did not report is absent from the record, never 0. A turn figure exists only when the run's
+   `result` event carried usage. It comes only from agy's own reports about this run:
    - On a fresh conversation, the turn figure is the `result` event's usage, because on a fresh
      conversation that figure covers this turn alone.
    - On a resumed conversation, the turn figure is the sum, per category, of the per-call usage that
@@ -79,19 +79,21 @@ the engine moves.
    `result` event's usage exactly as agy printed it, labelled as covering the whole conversation up
    to and including this turn.
 3. **The usage names its context.** The usage record carries the conversation id, the model `init`
-   confirmed (absent when the run never reached `init`), and the effort. The effort is recorded as
+   confirmed (`null` when the run never reached `init`), and the effort. The effort is recorded as
    requested and marked unconfirmed, as FR-001 contract 1 already does for the job.
 4. **Usage has three states, and only the final state is terminal.**
-   - `pending`: the job is running. It carries no figure.
+   - `pending`: the job is running. That includes the interval after `result` and before the process
+     exits. It carries no figure: `turn` and `conversation` are both `null` until the terminal
+     state is assigned.
    - `reported`: a turn figure exists.
    - `unreported`: no turn figure exists. It carries one reason from this set:
      - `engine-not-started`
      - `model-mismatch` (the plugin ended the run before `result`)
      - `cancelled-before-result`
      - `ended-before-result` (any other run that ended with no `result` event)
-     - `result-without-usage`
-     - `turn-not-established` (a resumed run with no per-call usage, while the conversation figure
-       arrived and is kept)
+     - `result-without-usage` (whether or not the run's events reported per-call usage)
+     - `turn-not-established` (a resumed run whose `result` carried usage but whose events reported
+       no per-call usage; the conversation figure is kept)
      - `recorded-before-usage` (a job record written before this requirement)
 
    `reported` or `unreported` is assigned together with the job's terminal state and does not change
@@ -121,8 +123,8 @@ the engine moves.
     - `reason`: one of contract 4's reasons when `state` is `"unreported"`, else `null`.
     - `turn`: the turn figure, an object from agy's category names to integers. `null` unless
       `state` is `"reported"`.
-    - `conversation`: the `result` event's usage as agy printed it. `null` when no `result` carried
-      usage.
+    - `conversation`: the `result` event's usage as agy printed it. `null` while `state` is
+      `"pending"`, and when no `result` carried usage.
     - `conversationId`, `model`, `effort`: strings, or `null` when unknown.
     - `effortConfirmed`: always `false`.
 
@@ -144,8 +146,9 @@ conversation's cumulative figure. Every figure is predetermined by the check.
   and `effortConfirmed` `false`.
 - **Resumed turns, linear and branched, are not double-counted.** One stand-in conversation runs four
   jobs with predetermined per-turn usage. Job 1 is fresh, job 2 follows job 1, job 3 follows job 2,
-  and job 4 follows job 1. Each job's `result` usage is the cumulative figure over every turn run
-  before it, in run order. Each job's `turn` equals its own predetermined per-turn usage, category
+  and job 4 follows job 1. Each job's `result` usage is the cumulative figure over every turn of the
+  conversation up to and including that job's own, in run order. A follow-up resumes the same
+  conversation and does not rewind it to the job it names. Each job's `turn` equals its own predetermined per-turn usage, category
   by category. The sum of the four `turn` figures equals job 4's `conversation`, per category.
 - **Resumed run without per-call usage.** A resumed stand-in emits a `result` carrying usage and no
   per-call event. The job reads `unreported`, reason `turn-not-established`, `turn` `null`, and
@@ -158,19 +161,30 @@ conversation's cumulative figure. Every figure is predetermined by the check.
   - a model-mismatch run ended before `result`: `model-mismatch`
   - a run cancelled before `result`: `cancelled-before-result`
   - a stand-in that exits without `result`: `ended-before-result`
-  - a `result` without `usage`: `result-without-usage`
+  - a `result` without `usage`, on a fresh run, and on a resumed run whose per-call events did
+    report usage: `result-without-usage`, with `conversation` `null`
   - a job record written by the previous released version, read through both single-job `--json`
     reports: `recorded-before-usage`
-- **Running.** A background job is held running after its first per-call event reports usage. Its
-  `usage` reads `state` `"pending"`, with `turn` and `conversation` `null`.
-- **Failed or cancelled after `result`.** Each of these reads `"reported"` with the `result`'s
-  usage:
+- **Running.** A background job is read twice while running: once after its first per-call event
+  reports usage, and once after it emits `result` while the stand-in is held before exiting. Both
+  reads give `state` `"pending"`, with `turn` and `conversation` `null`.
+- **Failed or cancelled after `result`.** Each case runs once fresh and once resumed. Every run
+  reads `"reported"`. Its `conversation` equals the `result`'s usage. Its `turn` equals the
+  `result`'s usage on the fresh run, and the per-category sum of that run's per-call usage on the
+  resumed run. The cases:
   - a `result` with a non-`SUCCESS` status and `usage`
   - a review whose output violates the schema
+  - a `SUCCESS` `result` with `usage`, followed by a nonzero exit
   - a cancel issued after the stand-in has emitted `result` and before it exits
-- **No total.** Across every check above, every figure in `turn` equals a value the stand-in emitted
-  or a per-category sum of the per-call values the run's own events emitted. Every figure in
-  `conversation` equals a value the stand-in emitted.
+- **No total.** Across every check above, `conversation` has exactly the category keys the
+  `result` usage carried, each with agy's value. `turn` has exactly the category keys the run
+  reported, each with the reported value or the per-category sum of the run's per-call values. No
+  other numeric field appears in the `usage` object, and the plain-text report prints no figure
+  outside these.
+- **Plain text.** The plain-text `result` of a reported job prints each category name of `turn`
+  with its count. That of an unreported job prints `unreported` and its reason, and that of a
+  running job prints `pending`. None of them prints a number that the job's `usage` object doesn't
+  hold.
 - **Readable later.** A background job and a foreground job run the same stand-in, which emits the
   same conversation id. The background job finishes after the command that started it has returned.
   Its `usage` is then read by a new process, with the stand-in gone, and equals the foreground job's
