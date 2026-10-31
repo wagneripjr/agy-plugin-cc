@@ -44,7 +44,7 @@ export function terminalUsage(job, run) {
 
 export function usageReport(job) {
   return {
-    ...job.usage,
+    ...(job.usage ?? unreported('recorded-before-usage')),
     conversationId: job.conversation?.id ?? null,
     model: job.engine.model ?? null,
     effort: job.settings.effort ?? null,
