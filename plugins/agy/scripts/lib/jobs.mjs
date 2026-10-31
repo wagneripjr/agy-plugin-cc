@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { pendingUsage } from './usage.mjs';
 
 const JOB_ID = /^agy-[0-9a-z]+-[0-9a-f]{6}$/;
 
@@ -57,6 +58,7 @@ export function createJob({ kind, settings, cwd }) {
     settings,
     engine: { model: null, modelConfirmation: 'none', effortConfirmation: 'unconfirmed' },
     conversation: null,
+    usage: pendingUsage(),
     proof: null,
     response: null,
     findings: null,

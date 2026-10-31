@@ -1,3 +1,5 @@
+import { usageReport } from './usage.mjs';
+
 export function report(job) {
   const succeeded = job.state === 'succeeded';
   return {
@@ -5,6 +7,7 @@ export function report(job) {
     response: succeeded && job.kind === 'task' ? job.response : null,
     findings: succeeded ? job.findings : null,
     proof: succeeded ? job.proof : null,
+    usage: usageReport(job),
   };
 }
 
