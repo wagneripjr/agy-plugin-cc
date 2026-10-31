@@ -50,6 +50,7 @@ export const usageSteps = [
   When(/^the usage of "([^"]+)" is read$/, (dsl, alias) => dsl.read(alias)),
   When(/^the usage of every job is read$/, (dsl) => dsl.readEvery()),
   When(/^the engine of "([^"]+)" is released and the job finishes$/, (dsl, alias) => dsl.releaseAndFinish(alias)),
+  When(/^the engine of "([^"]+)" is released to its next hold$/, (dsl, alias) => dsl.releaseToNextHold(alias)),
   When(/^the stand-in engine is removed$/, (dsl) => dsl.removeEngine()),
   When(/^(.+) is delegated, once readable and once machine-readable$/, (dsl, delegation) =>
     dsl.delegateInBothForms(lookup(DELEGATED, delegation, 'delegation'))),

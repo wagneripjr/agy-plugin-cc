@@ -45,7 +45,8 @@ Feature: FR-003 A delegated agy run keeps the token usage its turn reported
     Scenario Outline: On a fresh conversation, the turn and the conversation figure are both the result's usage
       Given <delegation> "J1" ran fresh in conversation "conv-fresh", whose engine confirms the requested model, then emits calls using (input 1200, output 300, thinking 40, cache read 0, total 1500) and (input 1500, output 250, thinking 60, cache read 1100, total 1750), then reports success using (input 2700, output 550, thinking 100, cache read 1100, total 3250), then exits 0
       When the usage of "J1" is read
-      Then the usage of "J1" reads reported, with no reason
+      Then "J1" reads succeeded
+      And the usage of "J1" reads reported, with no reason
       And the turn of "J1" is (input 2700, output 550, thinking 100, cache read 1100, total 3250)
       And the conversation figure of "J1" is (input 2700, output 550, thinking 100, cache read 1100, total 3250)
 
@@ -66,6 +67,14 @@ Feature: FR-003 A delegated agy run keeps the token usage its turn reported
       And the turn of "J4" is (input 2000, output 180, thinking 50, cache read 1600, total 2180)
       And the conversation figure of every job is the usage its own engine reported
       And the turns of every job sum, per category, to the conversation figure of "J4"
+
+    Scenario: A resumed turn is its own calls' usage even when the earlier turn's usage was never recorded
+      Given a task "J1" ran fresh in conversation "conv-unrecorded", whose engine confirms the requested model, then emits a call using (input 1000, output 200, thinking 30, cache read 0, total 1200), then reports success with no usage, then exits 0
+      And a task "J2" ran as a follow-up on "J1", whose engine confirms the requested model, then emits a call using (input 1300, output 260, thinking 20, cache read 900, total 1560), then reports success using (input 2300, output 460, thinking 50, cache read 900, total 2760), then exits 0
+      When the usage of "J2" is read
+      Then the usage of "J2" reads reported, with no reason
+      And the turn of "J2" is (input 1300, output 260, thinking 20, cache read 900, total 1560)
+      And the conversation figure of "J2" is (input 2300, output 460, thinking 50, cache read 900, total 2760)
 
     Scenario: A resumed run whose engine reported no per-call usage has no turn, and keeps the conversation figure
       Given a task "J1" ran fresh in conversation "conv-nocall", whose engine confirms the requested model, then emits a call using (input 1000, output 200, thinking 30, cache read 0, total 1200), then reports success using (input 1000, output 200, thinking 30, cache read 0, total 1200), then exits 0
@@ -141,14 +150,12 @@ Feature: FR-003 A delegated agy run keeps the token usage its turn reported
 
   Rule: While the job runs, its usage is pending, even after the result
 
-    Scenario: A running job whose first call has reported usage reads pending
-      Given a background task "J1" was started fresh in conversation "conv-running", whose engine confirms the requested model, then emits a call using (input 1200, output 300, thinking 40, cache read 0, total 1500), then holds until released, then emits a call using (input 1500, output 250, thinking 60, cache read 1100, total 1750), then reports success using (input 2700, output 550, thinking 100, cache read 1100, total 3250), then exits 0
+    Scenario: A running job reads pending after its first call reported usage, and again after its result while its engine has not exited
+      Given a background task "J1" was started fresh in conversation "conv-running", whose engine confirms the requested model, then emits a call using (input 1200, output 300, thinking 40, cache read 0, total 1500), then holds until released, then emits a call using (input 1500, output 250, thinking 60, cache read 1100, total 1750), then reports success using (input 2700, output 550, thinking 100, cache read 1100, total 3250), then holds until released, then exits 0
       When the usage of "J1" is read
       Then the usage of "J1" reads pending, with no turn and no conversation figure
-
-    Scenario: A running job whose engine has reported its result but not exited reads pending
-      Given a background task "J1" was started fresh in conversation "conv-running", whose engine confirms the requested model, then emits calls using (input 1200, output 300, thinking 40, cache read 0, total 1500) and (input 1500, output 250, thinking 60, cache read 1100, total 1750), then reports success using (input 2700, output 550, thinking 100, cache read 1100, total 3250), then holds until released, then exits 0
-      When the usage of "J1" is read
+      When the engine of "J1" is released to its next hold
+      And the usage of "J1" is read
       Then the usage of "J1" reads pending, with no turn and no conversation figure
 
   Rule: A failed or cancelled job whose run reached its result keeps that usage
@@ -231,7 +238,8 @@ Feature: FR-003 A delegated agy run keeps the token usage its turn reported
     Scenario: The readable result of a reported job prints each category of its turn with its count
       Given a task "J1" ran fresh in conversation "conv-readable", whose engine confirms the requested model, then emits calls using (input 1200, output 300, thinking 40, cache read 0, total 1500) and (input 1500, output 250, thinking 60, cache read 1100, total 1750), then reports success using (input 2700, output 550, thinking 100, cache read 1100, total 3250), then exits 0
       When the usage of "J1" is read
-      Then the readable result of "J1" prints each category of its turn with its count
+      Then the turn of "J1" is (input 2700, output 550, thinking 100, cache read 1100, total 3250)
+      And the readable result of "J1" prints each category of its turn with its count
       And the readable result of "J1" prints no number that its usage or its record does not hold
 
     Scenario: The readable result of an unreported job prints unreported and its reason

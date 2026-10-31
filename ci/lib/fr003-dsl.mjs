@@ -246,6 +246,15 @@ export class UsageDsl {
     await this.#driver.awaitJobEnd(job.handle);
   }
 
+  async releaseToNextHold(alias) {
+    const job = this.#job(alias);
+    if (job.script.filter((step) => step.kind === 'hold').length < 2) {
+      throw new InstrumentError(`the engine of "${alias}" has no further hold to be released to`);
+    }
+    await this.#driver.releaseEngine(job.handle);
+    await this.#driver.awaitEngineHold(job.handle);
+  }
+
   async removeEngine() {
     await this.#driver.removeEngine();
   }
