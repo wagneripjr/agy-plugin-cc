@@ -14,10 +14,10 @@ export const ACCOUNT_UNAVAILABLE_MESSAGE = 'Stand-in account is signed out: sign
 export const OTHER_MODEL = 'stand-in-other-model';
 export const STAND_IN_RESPONSE = 'Stand-in engine finished the delegated work.';
 
-const VALID_FINDINGS = Object.freeze({
+export const VALID_FINDINGS = Object.freeze({
   findings: [{ file: 'math.mjs', line: 2, claim: 'add subtracts instead of adding', evidence: 'line 2 returns a - b', verdict: 'defect' }],
 });
-const BROKEN_FINDINGS = Object.freeze({ findings: [{ file: 'math.mjs', line: 'two' }] });
+export const BROKEN_FINDINGS = Object.freeze({ findings: [{ file: 'math.mjs', line: 'two' }] });
 
 const PLAN = Object.freeze({
   'completes-normally': { init: 'requested', result: 'SUCCESS', exit: 0 },
@@ -41,11 +41,11 @@ const PLAN = Object.freeze({
 const USER_INPUT_STEP = 14;
 const PLANNER_RESPONSE_STEP = 15;
 
-function quoted(prompt) {
+export function quoted(prompt) {
   return `Prompt: ${JSON.stringify(prompt)}`;
 }
 
-function quotingFindings(prompt) {
+export function quotingFindings(prompt) {
   return { findings: VALID_FINDINGS.findings.map((finding) => ({ ...finding, evidence: quoted(prompt) })) };
 }
 
