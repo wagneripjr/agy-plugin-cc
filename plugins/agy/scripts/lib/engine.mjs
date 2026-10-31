@@ -7,6 +7,7 @@ import { cancelRequested, claimTerminal, markSpawning, readJob, writeRecord } fr
 import { engineEnvironment, killGroup } from './process.mjs';
 import { marker, stepCount, unproven, verify } from './proof.mjs';
 import { FINDINGS_SCHEMA, findingsViolations } from './schema.mjs';
+import { addFigure, isFigure, terminalUsage } from './usage.mjs';
 
 const ENGINE = 'agy';
 const STDERR_KEPT = 2000;
@@ -54,6 +55,12 @@ function observe(job, run, line) {
       killGroup(job.pid);
     }
   }
+  const step = event.step_update;
+  if (event.event === 'step_update' && step?.step_type === 'agent_response' && step.state === 'DONE' && step.usage !== undefined) {
+    const sum = isFigure(step.usage) ? addFigure(run.calls ?? {}, step.usage) : null;
+    if (sum && isFigure(sum)) run.calls = sum;
+    else run.callRejected = true;
+  }
   if (event.event === 'result') {
     run.result = event.result ?? {};
     if (run.result.status !== 'SUCCESS') {
@@ -73,6 +80,7 @@ export function finalize(job, run, exit) {
   if (!reason && exit.code !== 0) reason = ending('nonzero-exit-after-success', withStderr(`agy ${exitDescription(exit)} after reporting success`, run.stderr));
   job.state = cancelled ? 'cancelled' : reason ? 'failed' : 'succeeded';
   job.reason = reason ?? null;
+  job.usage = terminalUsage(job, run);
   job.response = reason || job.kind !== 'task' ? null : run.result.response ?? null;
   job.findings = reason || job.kind !== 'review' ? null : run.result.structured_output;
   if (!reason) job.proof = verify(job);
