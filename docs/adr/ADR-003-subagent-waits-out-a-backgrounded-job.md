@@ -36,8 +36,8 @@ a reader.
 ## Decision
 
 1. **The runtime bounds a foreground run.** A foreground `task` or `review` starts its job in a
-   detached worker and waits on the job's record for at most a bound below the cap, 540 000 ms by
-   default. If the job is still running at the bound, the runtime prints the running report and a
+   detached worker and waits on the job's record for at most a bound, 540 000 ms by default, which
+   is below the cap. A caller may pass a longer bound; the subagent never does. If the job is still running at the bound, the runtime prints the running report and a
    stable still-running line that names the job id, then exits 0. The bound never ends the engine.
 2. **The subagent may continue a run the bound backgrounded, and in no other way.** Its first call
    is still the one call ADR-001 decision 5 describes. If that call's stdout reports the job

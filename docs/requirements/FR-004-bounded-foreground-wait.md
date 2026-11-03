@@ -51,8 +51,13 @@ JSON fields, `stillRunning`, `timeoutMs` and `maxWaitMs`.
   same job id.
 - **Default bound.** 540 000 ms, for both `--max-wait-ms` and `--timeout-ms`. It sits below the cap
   with 60 s of margin.
-- **Bound values.** A bound is a decimal integer from 1 to 2 147 483 647, written with digits only.
-  Any other value is a usage error: the command exits 2, prints usage on stderr, and creates no job.
+- **Bound values.** A bound is a decimal integer from 1 to 2 147 483 647, written with digits only
+  and with no leading zero. Any other value is a usage error: the command exits 2, prints usage on
+  stderr, and creates no job.
+- **Option parsing.** Each of `--wait`, `--timeout-ms`, `--max-wait-ms` and `--json` may appear at
+  most once in a command; a repeat is a usage error. For `status`, the job id comes first and its
+  options follow it in any order. For `task` and `review`, `--max-wait-ms` is one more leading
+  routing option, parsed like `--model`.
 - **Promptly.** Wherever this document says a command returns promptly, it returns
   within 1 000 ms of the event named.
 
@@ -81,9 +86,10 @@ JSON fields, `stillRunning`, `timeoutMs` and `maxWaitMs`.
    the engine inside the command is retired for both commands. A foreground run proceeds in three
    steps:
    1. **Start.** The command starts the job exactly as a `--background` start does, including the
-      readiness handshake. The handshake is never cut short by the bound. If the start is
-      unsettled, the command prints what a `--background` start prints and exits 1, as
-      `--background` does.
+      readiness handshake. The handshake is never cut short by the bound. An unsettled start, such
+      as an engine that has not confirmed its model when the handshake ends, is not an outcome of
+      a foreground run: the command goes on to the wait, as it does after a settled start. (A
+      `--background` start still exits 1 when unsettled, as before.)
    2. **Wait.** The command waits on the job's record as contract 1 does, until the record reads
       terminal or until `n` ms have passed since the job's record was created. If the handshake
       already took longer than `n` ms, the wait is a single read.
@@ -132,7 +138,8 @@ carries no test-only way to change the default bound.
 
 - **Foreground outlasting the bound.** A `task` run with `--max-wait-ms 2000`, whose engine finishes
   only after it is released, prints the running report and then the still-running line naming the
-  job's id and 2000, and exits 0. The command returns within 4 000 ms of the job's record being
+  job's id and 2000, and exits 0. The stand-in confirms the requested model as its first event, so
+  the handshake ends at once, and the command returns within 4 000 ms of the job's record being
   created, while the engine is still alive. After the engine is released, `status <id> --wait`
   prints the job terminal, and `result <id>` prints the engine's final response.
 - **Foreground inside the bound.** For the same engine scripts that FR-001 and FR-003 run in the
@@ -155,8 +162,11 @@ carries no test-only way to change the default bound.
   `status <id>` read immediately after. On an already-terminal job it returns within 1 000 ms with
   that same output. On an unknown id it exits 1 within 1 000 ms.
 - **Usage errors.** `--max-wait-ms` beside `--background`, `--timeout-ms` without `--wait`,
-  `status --wait` with no job id, and a bound of `0`, `-1`, `1e3`, `abc` or `2147483648` each exit 2
-  and create no job record.
+  `status --wait` with no job id, a repeated `--max-wait-ms` or `--timeout-ms`, and a bound of `0`,
+  `-1`, `1e3`, `abc`, `0100` or `2147483648` each exit 2 and create no job record.
+- **Slow start.** A `task` run under `--max-wait-ms 40000`, whose stand-in confirms its model only
+  after 35 000 ms and then succeeds, prints the job terminal and succeeded, with the same output a
+  run that confirmed at once prints, and does not exit 1.
 - **Usage after the bound.** A job backgrounded by the bound, whose engine reports usage, reads the
   same `usage` object once terminal as the same script run inside the bound, with both runs emitting
   the same conversation id (FR-003).
@@ -165,8 +175,10 @@ carries no test-only way to change the default bound.
 - **Subagent waits it out.** Given a stand-in runtime whose `task` call prints a running report for
   job J ending with the still-running line, and whose first `status --wait` does the same, the
   subagent's transcript holds, in order: the `task` call, two `status J --wait --timeout-ms 540000`
-  calls, and one `result J` call. Every one of those calls passes a timeout of 600 000 ms. Its reply
-  is the `result` call's stdout, unchanged. Given a `task` call that ends terminal, the transcript
+  calls, and one `result J` call; the second `status --wait` prints J's report reading succeeded,
+  with no still-running line, and `result J` prints J's succeeded report with its response. Every
+  one of those calls passes a timeout of 600 000 ms. Its reply is the `result` call's stdout,
+  unchanged. Given a `task` call that ends terminal, the transcript
   holds that one call, as FR-001 requires. Given a `task` call whose report reads succeeded and whose
   body ends with a still-running line, the transcript also holds that one call.
 - **Suites.** FR-001, FR-002 and FR-003 stay green. The plugin still declares no package
