@@ -108,6 +108,7 @@ them if the engine moves.
    task text, passed byte for byte, including any token that looks like a flag. The subagent's reply
    is the runtime's stdout verbatim, with nothing before or after it. Its description names
    Antigravity and does not name Codex, so a model that wants a second lens picks it on purpose.
+   FR-004 contract 3 amends the one-call rule for a run that outlasts the runtime's bound.
 9. **Skills and MCP are the engine's, and setup reports which ones are loaded.** The runtime
    never runs `agy mcp add|remove|enable|disable` or `agy plugin install|uninstall|enable|disable|import`,
    and it passes no argument that adds a skill, plugin or MCP server to a run. Setup reports

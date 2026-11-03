@@ -11,7 +11,7 @@ tags:
   - runtime
   - delegation
 supersedes: null
-superseded_by: null
+superseded_by: ADR-003 (decision 5 only)
 ---
 # ADR-001: One agy process per turn, two legs chosen by mode, never under --sandbox
 
@@ -60,7 +60,8 @@ The measurements were taken against `agy` 1.4.2 (model family `gemini-4-argon`) 
 5. **A thin forwarding subagent, shaped like the Codex plugin's.** In the 2026-09-29 incident, a
    wrapper model answered a review itself because its forwarding rules were loose. The Codex
    subagent's rules are the measured remedy. The subagent's tool set is the shell alone, and it
-   makes exactly one call, to the plugin runtime.
+   makes exactly one call, to the plugin runtime. *Superseded on 2026-11-03 by ADR-003, which lets
+   the subagent wait out a run the runtime's bound backgrounded.*
 
 ## Consequences
 
