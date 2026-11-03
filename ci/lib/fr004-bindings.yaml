@@ -1,0 +1,195 @@
+#status: Draft
+[
+  {
+    "term": "job"
+  },
+  {
+    "term": "job-id"
+  },
+  {
+    "term": "delegation"
+  },
+  {
+    "term": "task"
+  },
+  {
+    "term": "review"
+  },
+  {
+    "term": "foreground-run"
+  },
+  {
+    "term": "background-run"
+  },
+  {
+    "term": "follow-up"
+  },
+  {
+    "term": "conversation"
+  },
+  {
+    "term": "conversation-id"
+  },
+  {
+    "term": "engine"
+  },
+  {
+    "term": "stand-in-engine"
+  },
+  {
+    "term": "stand-in-script"
+  },
+  {
+    "term": "installed-engine"
+  },
+  {
+    "term": "model"
+  },
+  {
+    "term": "model-confirmation"
+  },
+  {
+    "term": "effort"
+  },
+  {
+    "term": "held-engine"
+  },
+  {
+    "term": "engine-release"
+  },
+  {
+    "term": "engine-process"
+  },
+  {
+    "term": "cancel"
+  },
+  {
+    "term": "job-state"
+  },
+  {
+    "term": "engine-exit-status"
+  },
+  {
+    "term": "status"
+  },
+  {
+    "term": "result"
+  },
+  {
+    "term": "readable-form"
+  },
+  {
+    "term": "machine-readable-form"
+  },
+  {
+    "term": "delegation-report"
+  },
+  {
+    "term": "job-store"
+  },
+  {
+    "term": "job-record"
+  },
+  {
+    "term": "read-only-reading"
+  },
+  {
+    "term": "usage"
+  },
+  {
+    "term": "usage-figure"
+  },
+  {
+    "term": "usage-category"
+  },
+  {
+    "term": "per-call-usage"
+  },
+  {
+    "term": "final-result"
+  },
+  {
+    "term": "reported-usage"
+  },
+  {
+    "term": "final-response"
+  },
+  {
+    "term": "finding"
+  },
+  {
+    "term": "findings-schema"
+  },
+  {
+    "term": "usage-error"
+  },
+  {
+    "term": "runtime"
+  },
+  {
+    "term": "runtime-invocation"
+  },
+  {
+    "term": "subagent"
+  },
+  {
+    "term": "task-text"
+  },
+  {
+    "term": "harness-cap"
+  },
+  {
+    "term": "bound"
+  },
+  {
+    "term": "maximum-wait"
+  },
+  {
+    "term": "default-bound"
+  },
+  {
+    "term": "waiting-status"
+  },
+  {
+    "term": "waiting-status-timeout"
+  },
+  {
+    "term": "one-shot-status"
+  },
+  {
+    "term": "running-report"
+  },
+  {
+    "term": "still-running-line"
+  },
+  {
+    "term": "line-template"
+  },
+  {
+    "term": "handed-back-job"
+  },
+  {
+    "term": "delayed-model-confirmation"
+  },
+  {
+    "term": "oracle-release"
+  },
+  {
+    "term": "set-aside-value"
+  },
+  {
+    "term": "unknown-job-id"
+  },
+  {
+    "term": "stand-in-runtime"
+  },
+  {
+    "term": "subagent-definition"
+  },
+  {
+    "term": "shell-call-timeout"
+  },
+  {
+    "term": "subagent-reply"
+  }
+]
