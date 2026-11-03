@@ -1,7 +1,7 @@
 ---
 id: FR-004
 type: Requirement
-status: Draft
+status: Approved
 title: "FR-004: A foreground agy run outlasting its bound hands back its job id, and the subagent waits it out"
 description: Foreground task and review start the job in the background and wait on it under a bound below the harness's 600 s cap; status gains a bounded wait, and the subagent keeps waiting until the job is terminal, then replies with its result.
 derives-from: [hub:LRN-20261103-004]
