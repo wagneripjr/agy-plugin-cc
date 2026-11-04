@@ -1,4 +1,4 @@
-//status: Draft
+//status: Approved
 export const DRIVER_MODULES = Object.freeze({
   boundedWait: Object.freeze({ path: 'ci/drivers/fr004-bounded-wait-driver.mjs', factory: 'createBoundedWaitDriver' }),
   subagent: Object.freeze({ path: 'ci/drivers/fr004-subagent-driver.mjs', factory: 'createSubagentDriver' }),

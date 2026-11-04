@@ -1,4 +1,4 @@
-#status: Draft
+#status: Approved
 @FR-004
 Feature: FR-004 A foreground agy run outlasting its bound hands back its job id, and the subagent waits it out
   A foreground task or review waits on its job for a bound below the harness's 600 s cap. A run

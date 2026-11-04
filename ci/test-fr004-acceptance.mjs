@@ -1,4 +1,4 @@
-//status: Draft
+//status: Approved
 // sdlc-proves: FR-004
 import { join } from 'node:path';
 
