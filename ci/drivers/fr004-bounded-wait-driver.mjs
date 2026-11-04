@@ -132,8 +132,15 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const KEYED_MEMBERS = Object.freeze({ createdAt: 'createdAt', endedAt: 'endedAt', 'usage.conversationId': 'conversationId' });
+
 export function replaceSetAside(text, values, form) {
   let out = String(text);
+  if (form === 'machine-readable') {
+    for (const value of values.filter((item) => Object.hasOwn(KEYED_MEMBERS, item.key) && typeof item.value === 'string')) {
+      out = out.replace(new RegExp(`("${KEYED_MEMBERS[value.key]}":\\s*)${escapeRegExp(JSON.stringify(value.value))}`, 'g'), `$1"${SET_ASIDE_PLACEHOLDERS[value.key]}"`);
+    }
+  }
   const pid = values.find((value) => value.key === 'pid');
   if (pid && form === 'machine-readable') out = out.replace(new RegExp(`("pid":\\s*)${escapeRegExp(String(pid.value))}(?![0-9])`, 'g'), `$1${SET_ASIDE_PLACEHOLDERS.pid}`);
   if (pid && form === 'readable') out = out.replace(new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(String(pid.value))}(?![A-Za-z0-9_])`, 'g'), SET_ASIDE_PLACEHOLDERS.pid);
