@@ -146,9 +146,11 @@ carries no test-only way to change the default bound.
   foreground (success, each failure reason, model mismatch), a `task` run under the default bound
   prints what the companion at tag `v0.3.1` printed for the same script, byte for byte, and exits
   with the same status. This holds with and without `--json`. Before comparing, each output has
-  every value that derives from the job id, the clock, a process id or the conversation id replaced
-  by a placeholder: the job id, `createdAt` and `endedAt`, `pid`, `conversation.id`,
-  `conversation.file`, `usage.conversationId`, and the prompt digest in `argv`.
+  every value that derives from the job id, the clock, a process id, the conversation id or the
+  directory the runtime runs from replaced by a placeholder: the job id, `createdAt` and `endedAt`,
+  `pid`, `conversation.id`, `conversation.file`, `usage.conversationId`, the prompt digest in
+  `argv`, and the review's `--json-schema` path in `argv`, which names the schema file under the
+  running release's own plugin root.
 - **Review.** `review` passes both of the checks above.
 - **JSON at the bound.** The `--json` form of the first check prints a record with
   `stillRunning: true` and `maxWaitMs: 2000`. Its other top-level fields are exactly those a
