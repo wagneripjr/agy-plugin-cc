@@ -1,4 +1,4 @@
-#status: Approved
+#status: Draft
 @FR-004
 Feature: FR-004 A foreground agy run outlasting its bound hands back its job id, and the subagent waits it out
   A foreground task or review waits on its job for a bound below the harness's 600 s cap. A run
@@ -33,9 +33,10 @@ Feature: FR-004 A foreground agy run outlasting its bound hands back its job id,
   Under 0.3.1 means under the plugin runtime exactly as tagged v0.3.1, run in the same repository,
   with the same job store, the same home and the same stand-in as this plugin's run. Two outputs are
   compared once the set-aside values are replaced: in each output, every value that derives from
-  the job id, the clock, a process id or the conversation id, which are the job's id, its
-  createdAt and endedAt, its pid, its conversation's id and file, its usage's conversation id and
-  the prompt digest in its argv, stands replaced by a placeholder naming that value.
+  the job id, the clock, a process id, the conversation id or the directory the runtime runs from,
+  which are the job's id, its createdAt and endedAt, its pid, its conversation's id and file, its
+  usage's conversation id, the prompt digest in its argv and, for a review, the schema path in its
+  argv, stands replaced by a placeholder naming that value.
 
   Rule: A foreground run that outlasts its bound hands back its job id and leaves its engine running
 
