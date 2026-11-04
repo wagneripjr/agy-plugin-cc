@@ -1,5 +1,6 @@
 const VALUELESS = new Set(['--background', '--wait', '--fresh', '--json']);
 const VALUED = new Set(['--resume', '--model', '--effort', '--max-wait-ms']);
+const ONCE = new Set(['--wait', '--json', '--max-wait-ms']);
 
 export function parseDelegation(argv) {
   const options = {};
@@ -10,6 +11,7 @@ export function parseDelegation(argv) {
       i += 1;
       break;
     }
+    if (ONCE.has(token) && options[token.slice(2)] !== undefined) return null;
     if (VALUELESS.has(token)) {
       options[token.slice(2)] = true;
       i += 1;

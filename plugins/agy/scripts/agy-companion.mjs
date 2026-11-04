@@ -30,7 +30,7 @@ function usage() {
 async function delegate(kind, argv) {
   const parsed = parseDelegation(argv);
   if (!parsed || (kind === 'task' && parsed.text.trim() === '')) return usage();
-  if ((parsed.options.fresh && parsed.options.resume !== undefined) || (parsed.options.background && parsed.options.wait)) return usage();
+  if ((parsed.options.fresh && parsed.options.resume !== undefined) || (parsed.options.background && (parsed.options.wait || parsed.options['max-wait-ms'] !== undefined))) return usage();
   const settings = { model: parsed.options.model ?? DEFAULT_SETTINGS.model, effort: parsed.options.effort ?? DEFAULT_SETTINGS.effort };
   const prompt = kind === 'review' ? await reviewPrompt(process.cwd(), parsed.text.trim()) : parsed.text;
   const job = createJob({ kind, settings, cwd: process.cwd() });
