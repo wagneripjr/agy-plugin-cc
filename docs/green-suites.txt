@@ -3,3 +3,4 @@ ci/test-fr001-acceptance.mjs
 ci/test-fr001-static.mjs
 ci/test-fr002-acceptance.mjs
 ci/test-fr003-acceptance.mjs
+ci/test-fr004-acceptance.mjs
