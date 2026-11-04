@@ -905,7 +905,8 @@ class BoundedWaitDriver {
     this.#requireReturned(wait);
     if (wait.returnedBeforeEnd) throw new Error(`${wait.what} returned before ${this.#label(job)} ended (exit ${wait.code}; stdout ${JSON.stringify(brief(wait.stdout))}; stderr ${JSON.stringify(brief(wait.stderr))})`);
     if (job.terminalAt === null) throw new InstrumentError(`the driver recorded no instant at which the record of ${this.#label(job)} first read ended`);
-    if (wait.exitedAt < job.terminalAt) throw new Error(`${wait.what} returned ${job.terminalAt - wait.exitedAt} ms before the record of ${this.#label(job)} first read ended`);
+    const earliestTerminal = job.terminalAt - RECORD_WATCH_MS;
+    if (wait.exitedAt < earliestTerminal) throw new Error(`${wait.what} returned ${earliestTerminal - wait.exitedAt} ms before the earliest instant the record of ${this.#label(job)} can have first read ended (${RECORD_WATCH_MS} ms before the driver saw it end)`);
     const late = wait.exitedAt - job.terminalAt;
     if (late > ms) throw new Error(`${wait.what} returned ${late} ms after the record of ${this.#label(job)} first read ended, not within ${ms} ms`);
   }
