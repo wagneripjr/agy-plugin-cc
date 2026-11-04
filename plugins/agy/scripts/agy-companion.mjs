@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { parseDelegation, parseStatus } from './lib/args.mjs';
+import { DEFAULT_BOUND_MS, parseDelegation, parseStatus } from './lib/args.mjs';
 import { startInBackground } from './lib/background.mjs';
 import { cancelJob } from './lib/cancel.mjs';
 import { DEFAULT_SETTINGS, failJob, prepareRun, runEngine } from './lib/engine.mjs';
@@ -13,8 +13,8 @@ import { renderSetup, setup } from './lib/setup.mjs';
 const USAGE = [
   'usage: agy-companion.mjs --version',
   '       agy-companion.mjs setup [--json]',
-  '       agy-companion.mjs review [--background|--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--json] [--] [focus]',
-  '       agy-companion.mjs task [--background|--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--json] [--] <task text>',
+  '       agy-companion.mjs review [--background|--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--max-wait-ms <ms>] [--json] [--] [focus]',
+  '       agy-companion.mjs task [--background|--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--max-wait-ms <ms>] [--json] [--] <task text>',
   '       agy-companion.mjs status [--all] [--json]',
   '       agy-companion.mjs result [--json]',
   '       agy-companion.mjs status <job-id> [--wait [--timeout-ms <ms>]] [--json]',
@@ -36,16 +36,21 @@ async function delegate(kind, argv) {
   const job = createJob({ kind, settings, cwd: process.cwd() });
   const resumed = parsed.options.resume;
   const conversationId = resumed === undefined ? null : conversationToContinue(resumed);
+  const background = parsed.options.background === true;
+  const maxWaitMs = parsed.options['max-wait-ms'] ?? DEFAULT_BOUND_MS;
+  const json = parsed.options.json === true;
   const finished = resumed !== undefined && !conversationId
     ? failJob(job, 'no-conversation-to-continue', `job ${resumed} has no recorded conversation to continue`)
-    : await start(job, prompt, conversationId, parsed.options.background === true);
-  process.stdout.write(renderJob(finished, { json: parsed.options.json === true }));
+    : await start(job, prompt, conversationId, background, maxWaitMs);
+  process.stdout.write(background || isTerminal(finished)
+    ? renderJob(finished, { json })
+    : renderStillRunning(finished, { json, mark: 'maxWaitMs', ms: maxWaitMs }));
 }
 
-async function start(job, prompt, conversationId, background) {
+async function start(job, prompt, conversationId, background, maxWaitMs) {
   const enginePrompt = prepareRun(job, prompt, conversationId);
-  if (!background) return runEngine(job, enginePrompt);
   const { record, settled } = await startInBackground(job, enginePrompt);
+  if (!background) return awaitTerminal(job.id, Date.parse(job.createdAt) + maxWaitMs);
   if (!settled) process.exitCode = 1;
   return record;
 }

@@ -1,5 +1,5 @@
 const VALUELESS = new Set(['--background', '--wait', '--fresh', '--json']);
-const VALUED = new Set(['--resume', '--model', '--effort']);
+const VALUED = new Set(['--resume', '--model', '--effort', '--max-wait-ms']);
 
 export function parseDelegation(argv) {
   const options = {};
@@ -17,7 +17,9 @@ export function parseDelegation(argv) {
     }
     if (VALUED.has(token)) {
       if (i + 1 >= argv.length) return null;
-      options[token.slice(2)] = argv[i + 1];
+      const value = token === '--max-wait-ms' ? parseBound(argv[i + 1]) : argv[i + 1];
+      if (value === null) return null;
+      options[token.slice(2)] = value;
       i += 2;
       continue;
     }
