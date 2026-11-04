@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 
-import { parseDelegation } from './lib/args.mjs';
+import { parseDelegation, parseStatus } from './lib/args.mjs';
 import { startInBackground } from './lib/background.mjs';
 import { cancelJob } from './lib/cancel.mjs';
 import { DEFAULT_SETTINGS, failJob, prepareRun, runEngine } from './lib/engine.mjs';
-import { claimRunner, conversationToContinue, createJob, isJobId, readJob } from './lib/jobs.mjs';
+import { awaitTerminal, claimRunner, conversationToContinue, createJob, isJobId, isTerminal, readJob } from './lib/jobs.mjs';
 import { listJobs, newestJob } from './lib/listing.mjs';
-import { renderJob, renderListing } from './lib/render.mjs';
+import { renderJob, renderListing, renderStillRunning } from './lib/render.mjs';
 import { reviewPrompt } from './lib/review.mjs';
 import { renderSetup, setup } from './lib/setup.mjs';
 
@@ -17,7 +17,8 @@ const USAGE = [
   '       agy-companion.mjs task [--background|--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--json] [--] <task text>',
   '       agy-companion.mjs status [--all] [--json]',
   '       agy-companion.mjs result [--json]',
-  '       agy-companion.mjs status|result|cancel <job-id> [--json]',
+  '       agy-companion.mjs status <job-id> [--wait [--timeout-ms <ms>]] [--json]',
+  '       agy-companion.mjs result|cancel <job-id> [--json]',
   '',
 ].join('\n');
 
@@ -73,15 +74,21 @@ async function latestResult(flags) {
 }
 
 async function read(command, [id, ...flags]) {
-  if (!id || !flags.every((flag) => flag === '--json')) return usage();
-  const { record: job, settled } = command === 'cancel' ? await cancelJob(id) : { record: readJob(id), settled: true };
+  const started = Date.now();
+  const options = command === 'status' ? parseStatus(flags) : flags.every((flag) => flag === '--json') && { json: flags.length > 0 };
+  if (!id || !options || (command === 'status' && id.startsWith('--'))) return usage();
+  const { record: job, settled } = command === 'cancel'
+    ? await cancelJob(id)
+    : { record: options.wait ? await awaitTerminal(id, started + options.timeoutMs) : readJob(id), settled: true };
   if (!job) {
     process.stderr.write(`no Antigravity job ${id}\n`);
     process.exitCode = 1;
     return;
   }
   if (!settled) process.exitCode = 1;
-  process.stdout.write(renderJob(job, { json: flags.length > 0, body: command === 'result' }));
+  process.stdout.write(options.wait && !isTerminal(job)
+    ? renderStillRunning(job, { json: options.json, mark: 'timeoutMs', ms: options.timeoutMs })
+    : renderJob(job, { json: options.json, body: command === 'result' }));
 }
 
 const [command, ...rest] = process.argv.slice(2);

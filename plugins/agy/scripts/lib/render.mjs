@@ -68,3 +68,12 @@ export function renderJob(job, { json = false, body = true } = {}) {
   if (body && shown.findings) lines.push(...findingLines(shown.findings));
   return `${lines.join('\n')}\n`;
 }
+
+function stillRunningLine(id, ms) {
+  return `agy: job ${id} still running after ${ms} ms; continue with: status ${id} --wait --timeout-ms ${ms}`;
+}
+
+export function renderStillRunning(job, { json = false, mark, ms }) {
+  if (json) return `${JSON.stringify({ ...report(job), stillRunning: true, [mark]: ms }, null, 2)}\n`;
+  return `${renderJob(job, { body: false })}${stillRunningLine(job.id, ms)}\n`;
+}

@@ -25,3 +25,31 @@ export function parseDelegation(argv) {
   }
   return { options, text: argv.slice(i).join(' ') };
 }
+
+export const DEFAULT_BOUND_MS = 540000;
+const LARGEST_BOUND_MS = 2147483647;
+
+export function parseBound(text) {
+  if (!/^[1-9][0-9]*$/.test(text ?? '')) return null;
+  const value = Number(text);
+  return value <= LARGEST_BOUND_MS ? value : null;
+}
+
+const STATUS_FLAGS = new Set(['--wait', '--timeout-ms', '--json']);
+
+export function parseStatus(flags) {
+  const options = {};
+  for (let i = 0; i < flags.length; i += 1) {
+    const flag = flags[i];
+    if (!STATUS_FLAGS.has(flag) || options[flag] !== undefined) return null;
+    if (flag === '--timeout-ms') {
+      i += 1;
+      options[flag] = parseBound(flags[i]);
+      if (options[flag] === null) return null;
+    } else {
+      options[flag] = true;
+    }
+  }
+  if (options['--timeout-ms'] !== undefined && !options['--wait']) return null;
+  return { wait: options['--wait'] === true, json: options['--json'] === true, timeoutMs: options['--timeout-ms'] ?? DEFAULT_BOUND_MS };
+}

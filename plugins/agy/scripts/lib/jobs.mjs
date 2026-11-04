@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pendingUsage } from './usage.mjs';
 
 const JOB_ID = /^agy-[0-9a-z]+-[0-9a-f]{6}$/;
@@ -108,6 +109,15 @@ const TERMINAL = new Set(['succeeded', 'failed', 'cancelled']);
 
 export function isTerminal(job) {
   return TERMINAL.has(job.state);
+}
+
+export async function awaitTerminal(id, deadline) {
+  for (;;) {
+    const expired = Date.now() >= deadline;
+    const job = readJob(id);
+    if (!job || isTerminal(job) || expired) return job;
+    await sleep(Math.min(50, deadline - Date.now()));
+  }
 }
 
 export function requestCancel(id) {
