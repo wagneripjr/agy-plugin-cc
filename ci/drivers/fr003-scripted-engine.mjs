@@ -53,6 +53,7 @@ export async function scriptedStandIn({ script, observations, conversationId, qu
   for (const [i, step] of script.entries()) {
     if (step.kind === 'exit-before-model' || step.kind === 'exit') return end({ exitCode: step.code }, step.code);
     if (step.kind === 'init') {
+      if (step.afterMs) await sleep(Math.max(0, performance.timeOrigin + step.afterMs - Date.now()));
       const model = step.model === 'other' ? OTHER_MODEL : requested;
       await emit(i, { event: 'init', conversation_id: conversation, init: { model, cwd: process.cwd(), tools: [], permission_mode: review ? 'plan' : 'request-review' } });
       await emit(i, stepUpdate({ step_type: 'user_input' }));
