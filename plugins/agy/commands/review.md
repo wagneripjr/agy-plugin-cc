@@ -1,6 +1,6 @@
 ---
 description: Delegate a read-only code review to Antigravity (agy) and show the findings it returns against the plugin's schema
-argument-hint: '[--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--json] [focus]'
+argument-hint: '[--wait] [--fresh|--resume <job-id>] [--model <model>] [--effort <effort>] [--max-wait-ms <ms>] [--json] [focus]'
 disable-model-invocation: true
 allowed-tools: Bash(node:*)
 ---

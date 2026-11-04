@@ -1,6 +1,6 @@
 {
   "name": "agy",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Delegate a review or a task to Antigravity (agy) as a tracked, resumable, verifiable job.",
   "license": "MIT",
   "repository": "https://github.com/wagneripjr/agy-plugin-cc",

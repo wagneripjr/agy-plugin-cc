@@ -15,16 +15,37 @@ It needs the Antigravity CLI (`agy`) on your `PATH`, signed in. Run `/agy:setup`
 
 - `/agy:task [--background|--wait] [--fresh|--resume <job-id>] [--model <m>] [--effort <e>] <task>`
   runs a task in agy's default mode. The task may edit the working tree.
-- `/agy:review [same options] [focus]` runs a read-only review in plan mode and returns
-  schema-checked findings.
-- `/agy:status [<job-id>] [--all] [--json]`: given an id, reports that job. Without one, it lists
-  this workspace's 10 newest jobs.
+- `/agy:review [same options] [--max-wait-ms <ms>] [focus]` runs a read-only review in plan mode
+  and returns schema-checked findings.
+- `/agy:status [<job-id> [--wait [--timeout-ms <ms>]]] [--all] [--json]`: given an id, reports that
+  job. With `--wait`, it first waits for the job to end, for at most the bound. Without an id, it
+  lists this workspace's 10 newest jobs.
 - `/agy:result [<job-id>] [--json]` reports a job, or the newest one when no id is given.
 - `/agy:cancel <job-id>` ends a running job.
 - `/agy:setup` reports agy's version, account, models, plugins and MCP servers. It changes nothing.
 
 The `agy:agy-delegate` subagent forwards a request to the same runtime and returns its report
-unchanged.
+unchanged. When the bound hands its job back still running, it waits the job out with
+`status <job-id> --wait` and replies with the job's `result`.
+
+## Bounded waits
+
+A foreground review or task waits for its job for at most a bound, then hands the job back. The
+bound is `--max-wait-ms <ms>` on `review` and on the runtime's `task`, and `--timeout-ms <ms>` on
+`status --wait`. It defaults to 540000 ms, below the harness's per-call cap, and takes a decimal
+integer from 1 to 2147483647 with no leading zero. `--max-wait-ms` beside `--background` is a usage
+error. Each option may be given once.
+
+A job still running at the bound keeps running. The command prints the job's running report and
+then one line naming the job, and exits 0:
+
+```
+agy: job <job-id> still running after <n> ms; continue with: status <job-id> --wait --timeout-ms <n>
+```
+
+Its `--json` form is the job's record with `stillRunning: true` and the bound as `maxWaitMs` (from
+`review` or `task`) or `timeoutMs` (from `status --wait`). Read the job later with
+`status <job-id> --wait` or `result <job-id>`.
 
 ## Engine settings
 
