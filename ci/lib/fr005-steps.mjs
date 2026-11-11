@@ -1,4 +1,4 @@
-//status: Draft
+//status: Approved
 import { Given, Then, When } from './feature-runner.mjs';
 
 export const defaultSettingsSteps = [

@@ -1,4 +1,4 @@
-//status: Draft
+//status: Approved
 export const DRIVER_MODULES = Object.freeze({
   defaultSettings: Object.freeze({ path: 'ci/drivers/fr005-default-settings-driver.mjs', factory: 'createDefaultSettingsDriver' }),
 });

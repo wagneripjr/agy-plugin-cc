@@ -1,4 +1,4 @@
-#status: Draft
+#status: Approved
 @FR-005
 Feature: FR-005 A delegation naming no model runs on Gemini 4 Carbon at medium effort
   A delegation that leaves the engine settings to the plugin should run on gemini-4-carbon at
