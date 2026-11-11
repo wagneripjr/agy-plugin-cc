@@ -51,7 +51,7 @@ Its `--json` form is the job's record with `stillRunning: true` and the bound as
 
 A delegation that names no model or effort asks the engine for these:
 
-- Default model: `gemini-4-argon`
+- Default model: `gemini-4-carbon`
 - Default effort: `medium`
 
 ## What a job proves

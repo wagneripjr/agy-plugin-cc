@@ -12,7 +12,7 @@ import { addFigure, isFigure, terminalUsage } from './usage.mjs';
 const ENGINE = 'agy';
 const STDERR_KEPT = 2000;
 
-export const DEFAULT_SETTINGS = Object.freeze({ model: 'gemini-4-argon', effort: 'medium' });
+export const DEFAULT_SETTINGS = Object.freeze({ model: 'gemini-4-carbon', effort: 'medium' });
 
 export function engineArgv(prompt, { kind, settings }, conversationId = null) {
   const leg = kind === 'review' ? ['--mode', 'plan', '--json-schema', FINDINGS_SCHEMA] : [];
