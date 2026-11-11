@@ -1,7 +1,7 @@
 ---
 id: FR-005
 type: Requirement
-status: Approved
+status: Done
 title: "FR-005: A delegation naming no model runs on Gemini 4 Carbon at medium effort"
 description: The plugin's documented and shipped default engine settings move from gemini-4-argon at medium to gemini-4-carbon at medium; a caller's explicit model and effort reach the engine unchanged.
 derives-from: [hub:R-121]
