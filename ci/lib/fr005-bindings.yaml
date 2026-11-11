@@ -1,0 +1,87 @@
+#status: Draft
+[
+  {
+    "term": "delegation"
+  },
+  {
+    "term": "task"
+  },
+  {
+    "term": "review"
+  },
+  {
+    "term": "follow-up"
+  },
+  {
+    "term": "job"
+  },
+  {
+    "term": "job-state"
+  },
+  {
+    "term": "project"
+  },
+  {
+    "term": "planted-defect"
+  },
+  {
+    "term": "unchanged-tree"
+  },
+  {
+    "term": "engine"
+  },
+  {
+    "term": "stand-in-engine"
+  },
+  {
+    "term": "installed-engine"
+  },
+  {
+    "term": "shared-run"
+  },
+  {
+    "term": "engine-settings"
+  },
+  {
+    "term": "model"
+  },
+  {
+    "term": "effort"
+  },
+  {
+    "term": "default-engine-settings"
+  },
+  {
+    "term": "documented-defaults"
+  },
+  {
+    "term": "settings-fallback"
+  },
+  {
+    "term": "explicit-engine-settings"
+  },
+  {
+    "term": "model-confirmation"
+  },
+  {
+    "term": "effort-confirmation"
+  },
+  {
+    "term": "conversation"
+  },
+  {
+    "term": "verification"
+  },
+  {
+    "term": "result"
+  },
+  {
+    "term": "finding"
+  },
+  {
+    "term": "findings-schema"
+  },
+  {
+    "term": "session-environment"
+  }
+]
