@@ -67,7 +67,8 @@ fresh `--print` turn with `--output-format stream-json --mode plan`, except the 
 - A resume across models works. `--conversation <id> --model gemini-4-carbon --effort medium`,
   without `--mode plan`, continued a conversation started on `gemini-4-argon`. `init.model` read
   `gemini-4-carbon`, the conversation id was unchanged, `result.status` read `SUCCESS`, and the
-  reply recalled the earlier turn.
+  turn's steps were appended to the same conversation file after the first turn's. A review
+  follow-up across models (with `--mode plan`) was not probed.
 
 ## Contract
 
@@ -77,8 +78,7 @@ fresh `--print` turn with `--output-format stream-json --mode plan`, except the 
 2. **A delegation that names no model asks for `gemini-4-carbon`**, and one that names no effort
    asks for `medium`. The fallback works on each setting alone. A delegation that names only an
    effort gets the default model, and one that names only a model gets the default effort. A
-   follow-up (`--resume`, or a task continuing the latest conversation) is a delegation like any
-   other. One that names no model gets the default, not the earlier job's model, so a follow-up on a
+   follow-up (`--resume <job-id>`) is a delegation like any other. One that names no model gets the default, not the earlier job's model, so a follow-up on a
    job made under 0.4.0's Argon default continues that conversation on Carbon.
 3. **A caller's explicit model and effort reach the engine unchanged.** The plugin does not rewrite,
    map or validate them. That includes `gemini-4-argon`, an id that carries its own effort, such
