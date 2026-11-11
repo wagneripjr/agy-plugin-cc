@@ -43,19 +43,31 @@ reads `{ model: 'gemini-4-argon', effort: 'medium' }`. `delegate()` in
 ## Frozen interfaces
 
 These are agy's interfaces, measured here on 2026-11-11 against `agy` 1.5.6. Each probe was one
-fresh `--print` turn with `--output-format stream-json --mode plan`.
+fresh `--print` turn with `--output-format stream-json --mode plan`, except the resume probe below.
 
 - `agy models` lists `gemini-4-carbon-medium`, `gemini-4-carbon-high` and `gemini-4-carbon-low`.
   Those ids carry the effort. The same listing holds `gemini-4-argon-medium`, `-high` and `-low`.
-  The runtime has always passed `--model gemini-4-argon` with a separate `--effort`.
+  A delegation that names no model has always been run with `--model gemini-4-argon` and a
+  separate `--effort`. An explicit model is passed as given.
 - `--model gemini-4-carbon --effort medium` runs: `init.model` reads `gemini-4-carbon`, and
   `result.status` reads `SUCCESS`.
 - `--model gemini-4-carbon --effort high` also runs with `init.model` `gemini-4-carbon`. On the same
-  one-word prompt it reported 3525 thinking tokens, where medium reported 359. So `--effort` changes
-  the run on the bare id, though `init` still does not report it (FR-001).
+  one-word prompt its one response step reported 3525 thinking tokens. The medium run's first
+  response step reported 353. That is one run at each effort and an observation, not a measurement
+  of what `--effort` does. `init` still does not report the effort (FR-001).
+- Carbon at medium under `--mode plan` took a tool step in both medium probes, on the bare id and on
+  the suffixed one. It was a `write_file` to
+  `~/.gemini/antigravity-cli/brain/<conversation_id>/implementation_plan.md`, followed by a second
+  `agent_response`. That file is in agy's own state directory, not the workspace. The Argon-medium
+  and Carbon-high probes took no tool step.
 - `--model gemini-4-carbon-medium --effort medium` also runs. Its `init.model` repeats the id given
   (`gemini-4-carbon-medium`). In every probe `init.model` was the requested id, so it confirms the
-  id agy accepted and never the effort.
+  id agy accepted and never the effort. A suffixed id with a different effort, such as
+  `gemini-4-carbon-high --effort medium`, was not probed.
+- A resume across models works. `--conversation <id> --model gemini-4-carbon --effort medium`,
+  without `--mode plan`, continued a conversation started on `gemini-4-argon`. `init.model` read
+  `gemini-4-carbon`, the conversation id was unchanged, `result.status` read `SUCCESS`, and the
+  reply recalled the earlier turn.
 
 ## Contract
 
@@ -64,10 +76,13 @@ fresh `--print` turn with `--output-format stream-json --mode plan`.
    form FR-001's acceptance reads.
 2. **A delegation that names no model asks for `gemini-4-carbon`**, and one that names no effort
    asks for `medium`. The fallback works on each setting alone. A delegation that names only an
-   effort gets the default model, and one that names only a model gets the default effort.
+   effort gets the default model, and one that names only a model gets the default effort. A
+   follow-up (`--resume`, or a task continuing the latest conversation) is a delegation like any
+   other. One that names no model gets the default, not the earlier job's model, so a follow-up on a
+   job made under 0.4.0's Argon default continues that conversation on Carbon.
 3. **A caller's explicit model and effort reach the engine unchanged.** The plugin does not rewrite,
-   map or validate them. That includes `gemini-4-argon` and an id that carries its own effort, such
-   as `gemini-4-carbon-high`.
+   map or validate them. That includes `gemini-4-argon`, an id that carries its own effort, such
+   as `gemini-4-carbon-high`, and a value agy does not list.
 4. **Model confirmation is unchanged.** FR-001 contract 1 still holds: `init.model` must equal the
    requested model, or the run is failed with a reason naming both. A default run is therefore
    confirmed only when agy reports `gemini-4-carbon`. The effort stays recorded as requested and
@@ -84,10 +99,17 @@ fresh `--print` turn with `--output-format stream-json --mode plan`.
   `gemini-4-carbon` and `low`. A task naming only `--model gemini-4-argon` is asked for
   `gemini-4-argon` and `medium`.
 - **Explicit settings untouched.** On a stand-in engine, a task naming `--model gemini-4-carbon-high
-  --effort high` is asked for exactly that model and effort.
-- **Default on the installed engine.** One review, delegated on the installed agy naming no model or
-  effort, ends succeeded. Its result reads model `gemini-4-carbon` confirmed, and effort `medium`
-  unconfirmed. This is the only run of this suite on the installed engine.
+  --effort high` is asked for exactly that model and effort. So is a task naming a model and an
+  effort that agy does not list, such as `--model stand-in-model-x --effort stand-in-effort-y`.
+- **Follow-up takes the default.** On a stand-in engine, a task that names `--model gemini-4-argon`
+  is followed by a `--resume` of that job naming no model or effort. The follow-up is asked for
+  `gemini-4-carbon` and `medium`, with `--conversation` naming the first job's conversation.
+- **Default on the installed engine.** One review is delegated on the installed agy, naming no
+  model or effort, in a project like FR-001's: a new git repository whose one commit holds the planted
+  defect. The review ends succeeded and verified. Its result reads model `gemini-4-carbon` confirmed
+  and effort `medium` unconfirmed, and its findings satisfy the shipped findings schema. The project
+  is left untouched, as FR-001's Acceptance defines it. This is the only run of this suite on the
+  installed engine.
 - **Suites.** FR-001, FR-002, FR-003 and FR-004 stay green.
 
 ## Out of scope
@@ -97,4 +119,7 @@ fresh `--print` turn with `--output-format stream-json --mode plan`.
   above is an observation, not a confirmation.
 - The models FR-001 to FR-004's own suites run on the installed engine. They name their own model
   and effort.
-- Re-measuring ADR-001's probes on agy 1.5.6 beyond what this document lists.
+- Re-measuring FR-001's and ADR-001's probes on agy 1.5.6 beyond what this document lists. That is
+  BUG-002.
+- How agy handles a suffixed id paired with a different effort. The plugin passes both unchanged
+  (contract 3).
