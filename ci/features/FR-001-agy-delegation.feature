@@ -1,4 +1,4 @@
-#status: Approved
+#status: Draft
 @FR-001
 Feature: FR-001 Antigravity is a delegation target beside Codex
   A session hands a review or a task to Antigravity through one plugin and gets back a
@@ -8,7 +8,7 @@ Feature: FR-001 Antigravity is a delegation target beside Codex
   a - b on line 2 (the planted defect), a correct strings.mjs, and a README.md. Every scenario
   that delegates runs in a project of its own, except as below. Antigravity is the installed
   engine unless a scenario says otherwise. Every run on the installed engine names the suite's
-  own model and effort, a Gemini Flash model at low effort, so the plugin's documented default
+  own model and effort, the suite's own Gemini model at low effort, so the plugin's documented default
   is checked only on a stand-in engine.
 
   A scenario tagged @shared-run checks facts of one kind of run on the installed engine: a
@@ -403,3 +403,16 @@ Feature: FR-001 Antigravity is a delegation target beside Codex
         | every process the runtime starts is an executable with an argument list, never through a shell |
         | no runtime file names a shell or passes a single command string                                |
         | no runtime file changes Antigravity's MCP servers or plugins                                   |
+
+  Rule: The frozen-interface anchors stay current with the installed engine
+
+    @static @BUG-002
+    Scenario: FR-001, ADR-001 and CLAUDE.md record the same Antigravity engine anchor
+      Given the plugin as shipped
+      Then FR-001, ADR-001 and CLAUDE.md record the same Antigravity engine anchor
+
+    @BUG-002
+    Scenario: The recorded Antigravity engine anchors match the installed engine version
+      Given Antigravity is installed
+      When setup runs
+      Then FR-001's and ADR-001's recorded Antigravity anchors match the installed engine version

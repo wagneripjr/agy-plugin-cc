@@ -1,4 +1,4 @@
-//status: Approved
+//status: Draft
 import { Given, InstrumentError, Then, When } from './feature-runner.mjs';
 
 const MISBEHAVIOUR = Object.freeze({
@@ -222,6 +222,8 @@ export const delegationSteps = [
   Then(/^the only Antigravity commands setup ran were its version, its models, its plugin list and its MCP server list$/, (dsl) =>
     dsl.confirmSetupAskedOnlyAboutItself()),
   Then(/^setup reports the account as unavailable with Antigravity's message$/, (dsl) => dsl.confirmSetupReportsAccountUnavailable()),
+  Then(/^FR-001's and ADR-001's recorded Antigravity anchors match the installed engine version$/, (dsl) =>
+    dsl.confirmEngineAnchorsMatchInstalledVersion()),
 ];
 
 export const pluginSourceSteps = [
@@ -233,4 +235,5 @@ export const pluginSourceSteps = [
   Then(/^that subagent's only tool is the shell$/, (dsl) => dsl.confirm('confirmSubagentToolsShellOnly')),
   Then(/^the subagent's description names Antigravity$/, (dsl) => dsl.confirm('confirmSubagentNamesAntigravity')),
   Then(/^the subagent's description does not name Codex$/, (dsl) => dsl.confirm('confirmSubagentOmitsCodex')),
+  Then(/^FR-001, ADR-001 and CLAUDE\.md record the same Antigravity engine anchor$/, (dsl) => dsl.confirmEngineAnchorsAgree()),
 ];

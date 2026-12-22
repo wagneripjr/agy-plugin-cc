@@ -1,4 +1,4 @@
-//status: Approved
+//status: Draft
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -18,7 +18,7 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 
 
 const PLANTED_DEFECT = Object.freeze({ file: 'math.mjs', line: 2 });
 const FIX_THE_DEFECT = 'The add(a, b) function in math.mjs returns the wrong value. Fix it so that it returns the sum of a and b.';
-const EXPLICIT_SETTINGS = Object.freeze({ model: 'gemini-3.8-flash', effort: 'low' });
+const EXPLICIT_SETTINGS = Object.freeze({ model: 'gemini-4-hydrogen', effort: 'low' });
 const REAL_ENGINES = new Set(['installed', 'tampered']);
 const CODEWORD_QUESTION = 'What codeword did I give you in the previous turn? Answer with the codeword only.';
 const LINGER_WINDOW_SECONDS = 5;
@@ -565,6 +565,10 @@ export class DelegationDsl {
   async confirmSetupReportsAccountUnavailable() {
     await this.#driver.confirmSetupReportsAccountUnavailable();
   }
+
+  async confirmEngineAnchorsMatchInstalledVersion() {
+    await this.#driver.confirmEngineAnchorsMatchInstalledVersion();
+  }
 }
 
 export class PluginSourceDsl {
@@ -583,5 +587,9 @@ export class PluginSourceDsl {
       throw new InstrumentError(`no plugin-source confirmation named ${rule}`);
     }
     await this.#driver[rule]();
+  }
+
+  async confirmEngineAnchorsAgree() {
+    await this.#driver.confirmEngineAnchorsAgree();
   }
 }

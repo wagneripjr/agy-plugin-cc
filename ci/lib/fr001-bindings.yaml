@@ -1,4 +1,4 @@
-#status: Approved
+#status: Draft
 [
   {
     "term": "delegation"
@@ -182,5 +182,14 @@
   },
   {
     "term": "prompt"
+  },
+  {
+    "term": "engine-anchor"
+  },
+  {
+    "term": "installed-engine-version"
+  },
+  {
+    "term": "frozen-interface"
   }
 ]

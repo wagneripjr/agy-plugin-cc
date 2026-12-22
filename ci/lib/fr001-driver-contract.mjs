@@ -1,4 +1,4 @@
-//status: Approved
+//status: Draft
 export const DRIVER_MODULES = Object.freeze({
   delegation: Object.freeze({ path: 'ci/drivers/fr001-delegation-driver.mjs', factory: 'createDelegationDriver' }),
   pluginSource: Object.freeze({ path: 'ci/drivers/fr001-plugin-source-driver.mjs', factory: 'createPluginSourceDriver' }),
@@ -28,6 +28,9 @@ export const ACCEPTANCE_DEFINITIONS = Object.freeze({
   storeNeverHeld: "The job store never held the given jobs' prompts or the given texts when no content that any file under the job store held, at any moment of the jobStoreWrites observation and in a final read of every regular file under it, read as UTF-8, contains a forbidden text. The forbidden texts are each given text, whole or any 24 consecutive characters of it (the scenario passes the task text of every job it delegated and the codeword it minted), and, for each given job, the whole prompt its one engine process received for its print option as that process itself recorded it, a review's generated prompt included; a prompt counts only whole, so the job marker and job id the store legitimately holds never count. Each forbidden text counts verbatim and as it reads inside a JSON string, that is JSON.stringify of it without the enclosing quotes. An occurrence lying wholly inside a copy, verbatim or JSON-escaped, of the final response a given job's engine itself emitted on its own event stream is not counted, because a stored engine response may quote the prompt. The final read happens only after every given job reads terminal. A given job that started no engine fails the confirmation. A failure names the file, whether it still exists, and which job's prompt or which text it held, never the text.",
   engineReceivedTask: "The engine received a job's task text when the prompt the job's one engine process received for its print option, as that process itself recorded it, contains the given text whole and byte for byte; the given text is the task text the caller handed the delegation, never a value read back from the job store. A job that started no engine fails the confirmation. A failure says whether the engine received no prompt or a prompt lacking the text, never the text.",
   promptDigest: "A job's record keeps its prompt only as the prompt's digest when the argv the job's record in the job store holds has as many elements as the argv its one engine process received, every element equals the engine's element at the same position except the prompt argument, and the element at the prompt argument's position is not the prompt and contains the lowercase hexadecimal SHA-256 of the prompt's UTF-8 bytes. The prompt argument is the value the engine received for its print option; the prompt is that value as the engine received it. A job that started no engine, or whose record holds no argv, fails the confirmation.",
+  engineAnchor: "Each of the three anchor documents (docs/requirements/FR-001-agy-delegation-target.md, docs/adr/ADR-001-one-agy-process-per-turn.md, CLAUDE.md) records one current agy semver anchor (X.Y.Z, three dot-separated non-negative integers) in its measurement anchor statement: FR-001 in its ## Source and ## Frozen interfaces anchor lines (both must exist and carry the same current X.Y.Z), ADR-001 in its ## Context measurement anchor line, and CLAUDE.md in its ## Architecture constraints measurement line. Historical mentions of prior versions (such as 'originally 1.4.2' or 'previously 1.4.2') must never satisfy the current anchor check. The parser reads only the current measured agy version (X.Y.Z) recorded in each document's anchor statement and fails naming the document if the file is missing, holds no current anchor, or holds ambiguous or conflicting current anchors.",
+  engineAnchorsAgree: "confirmEngineAnchorsAgree reads the current agy semver anchor from docs/requirements/FR-001-agy-delegation-target.md, docs/adr/ADR-001-one-agy-process-per-turn.md and CLAUDE.md as ACCEPTANCE_DEFINITIONS.engineAnchor defines, and fails naming each document and its anchor (or missing/ambiguous status) unless all three exist, are unambiguous, and are identical.",
+  engineAnchorsMatchInstalledVersion: "confirmEngineAnchorsMatchInstalledVersion reads the installed agy semver (X.Y.Z) observed by setup from the real 'agy --version' call already captured by runSetup (failing if runSetup did not run on the installed engine or observed no valid X.Y.Z version), reads the current agy semver anchors from docs/requirements/FR-001-agy-delegation-target.md and docs/adr/ADR-001-one-agy-process-per-turn.md as ACCEPTANCE_DEFINITIONS.engineAnchor defines, and fails naming both the recorded anchor(s) and the installed agy version unless FR-001's and ADR-001's current anchors each equal that installed version.",
 });
 
 export const ENGINE_OPTIONS = Object.freeze(['print', 'output-format', 'model', 'effort', 'mode', 'json-schema', 'conversation']);
@@ -202,6 +205,7 @@ export const DelegationDriver = Object.freeze({
   confirmSetupReportsEngine: '() => Promise<void>',
   confirmSetupAskedOnlyAboutItself: '() => Promise<void>',
   confirmSetupReportsAccountUnavailable: '() => Promise<void>',
+  confirmEngineAnchorsMatchInstalledVersion: '() => Promise<void>',
 });
 
 export const PluginSourceDriver = Object.freeze({
@@ -215,4 +219,5 @@ export const PluginSourceDriver = Object.freeze({
   confirmSubagentToolsShellOnly: '() => Promise<void>',
   confirmSubagentNamesAntigravity: '() => Promise<void>',
   confirmSubagentOmitsCodex: '() => Promise<void>',
+  confirmEngineAnchorsAgree: '() => Promise<void>',
 });
