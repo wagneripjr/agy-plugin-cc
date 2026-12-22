@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join, relative } from 'node:path';
 
+import { readEngineAnchors } from './fr001-engine-anchors.mjs';
 import { AGENTS_DIR, PLUGIN_MANIFEST, PLUGIN_ROOT, RUNTIME_ENTRY } from './fr001-plugin-layout.mjs';
 import { callArguments, lineOf, tokenize } from './fr001-source-scan.mjs';
 
@@ -243,6 +244,17 @@ export async function createPluginSourceDriver({ repoRoot }) {
     async confirmSubagentOmitsCodex() {
       const { path, fields } = theSubagent();
       if (/codex/i.test(fields.description ?? '')) throw new Error(`the subagent ${where(path)} names Codex in its description: "${fields.description}"`);
+    },
+
+    async confirmEngineAnchorsAgree() {
+      const anchors = readEngineAnchors(repoRoot, ['FR-001', 'ADR-001', 'CLAUDE.md']);
+      const versions = new Set(anchors.filter((entry) => entry.ok).map((entry) => entry.version));
+      if (anchors.some((entry) => !entry.ok) || versions.size !== 1) {
+        throw failure(
+          'the Antigravity engine anchors do not agree across FR-001, ADR-001 and CLAUDE.md',
+          anchors.map((entry) => `${entry.path}: ${entry.ok ? entry.version : entry.summary}`),
+        );
+      }
     },
   };
 }

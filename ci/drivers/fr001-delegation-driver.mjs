@@ -6,6 +6,7 @@ import { basename, delimiter, dirname, isAbsolute, join, relative, resolve } fro
 import { pathToFileURL } from 'node:url';
 
 import { InstrumentError } from '../lib/feature-runner.mjs';
+import { isSemver, readEngineAnchors } from './fr001-engine-anchors.mjs';
 import { hasOption, optionValue, readEngineRecords, readSteps, stepCount } from './fr001-engine-record.mjs';
 import { validate } from './fr001-json-schema.mjs';
 import { AGENTS_DIR, DEFAULTS_DOC, FINDINGS_SCHEMA, PLUGIN_DATA_ENV, PLUGIN_MANIFEST, PLUGIN_ROOT, RUNTIME_ENTRY, conversationStore } from './fr001-plugin-layout.mjs';
@@ -1224,7 +1225,7 @@ class FR001DelegationDriver {
     const window = this.#openWindow('setup', null);
     const run = await this.#run(['setup', '--json'], { env, cwd, deadline: DEADLINE.setup });
     window.until = Date.now();
-    this.#setup = { run, window, watched, before, after: watched.map((dir) => walkFiles(dir)) };
+    this.#setup = { run, window, watched, before, after: watched.map((dir) => walkFiles(dir)), engineMode: this.#engine.mode };
   }
 
   #setupReport() {
@@ -1287,6 +1288,34 @@ class FR001DelegationDriver {
     const report = this.#setupReport();
     if (report.account?.state !== 'unavailable' || !String(report.account?.message ?? '').includes(ACCOUNT_UNAVAILABLE_MESSAGE)) {
       throw new Error(`setup reports the account as ${canonical(report.account)}, not unavailable with Antigravity's message "${ACCOUNT_UNAVAILABLE_MESSAGE}"`);
+    }
+  }
+
+  async confirmEngineAnchorsMatchInstalledVersion() {
+    const report = this.#setupReport();
+    if (this.#setup.engineMode !== 'installed') {
+      throw new Error(`setup ran with engine mode ${this.#setup.engineMode}, not the installed Antigravity engine`);
+    }
+    const versionCall = this.#setupAnswer('--version');
+    if (!versionCall || versionCall.kind !== 'pass-through') {
+      throw new Error('setup did not observe a real agy --version call on the installed engine');
+    }
+    const observed = versionCall.lines.join('\n').trim();
+    const reported = typeof report.engine?.version === 'string' ? report.engine.version.trim() : '';
+    if (!isSemver(observed)) {
+      throw new Error(`the installed Antigravity engine reported no valid X.Y.Z version: ${JSON.stringify(observed)}`);
+    }
+    if (!isSemver(reported)) {
+      throw new Error(`setup reported no valid X.Y.Z Antigravity version: ${JSON.stringify(report.engine?.version ?? null)} (agy --version reported ${observed})`);
+    }
+    if (reported !== observed) {
+      throw new Error(`setup reported Antigravity version ${reported}, which differs from agy --version (${observed})`);
+    }
+    const anchors = readEngineAnchors(this.#repoRoot, ['FR-001', 'ADR-001']);
+    const mismatched = anchors.some((entry) => !entry.ok || entry.version !== reported);
+    if (mismatched) {
+      const lines = anchors.map((entry) => `${entry.path}: ${entry.ok ? entry.version : entry.summary}`);
+      throw new Error(`the recorded Antigravity engine anchors do not match the installed agy version ${reported}:\n       ${lines.join('\n       ')}`);
     }
   }
 
