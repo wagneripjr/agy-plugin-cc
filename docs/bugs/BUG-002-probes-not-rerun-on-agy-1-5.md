@@ -6,7 +6,7 @@ title: FR-001's and ADR-001's agy probes were not re-run after agy moved from 1.
 description: FR-001 and ADR-001 require their probes to be re-run when agy --version moves, but the installed engine reached 1.5.6 with the anchors still at 1.4.2, so the frozen interfaces are unverified on the engine every run uses.
 home: FR-001
 requirements: [FR-001]
-specs: [ci/test-fr001-acceptance.mjs, ci/test-fr001-static.mjs]
+specs: [ci/features/FR-001-agy-delegation.feature, ci/test-fr001-acceptance.mjs, ci/test-fr001-static.mjs]
 adrs: [ADR-001]
 ---
 # BUG-002: FR-001's and ADR-001's agy probes were not re-run after agy moved from 1.4.2 to 1.5.6
