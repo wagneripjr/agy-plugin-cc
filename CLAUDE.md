@@ -16,12 +16,20 @@ nothing from it.
 ## Architecture constraints (ADR-001)
 
 - **One `agy` print-mode process per turn, and no broker.** Multi-turn work resumes with
-  `--conversation <id>`. agy has no app-server protocol to speak to.
+  `--conversation <id>`. Originally on `agy` 1.4.2 (2026-10-19), `agy` advertised no app-server
+  protocol; on `agy` 1.6.2 (2026-12-22), `agy acp` and `agy server` now exist while print-mode runs
+  leave `agy server status` reporting `Status: inactive`, and ADR-001 Decision 1 remains in force
+  until superseded.
 - **The leg is chosen by mode, never by prompt text.** A review runs `--mode plan` with
   `--json-schema`, and its findings arrive in `result.structured_output`. A task runs in the default
-  mode. Both legs use `--output-format stream-json`.
-- **A task leg never runs under `--sandbox`.** The sandbox blocks shell writes in the workspace and
-  leaves the network open.
+  mode. Both legs use `--output-format stream-json`. On `agy` 1.6.2 (2026-12-22), `--mode plan`
+  expands `/plan` as prompt-level guidance and no longer blocks `edit_file` at the tool layer when
+  edits are requested (tracked under BUG-006; ADR-001 Decision 2 remains in force).
+- **A task leg never runs under `--sandbox`.** Originally on `agy` 1.4.2 (2026-10-19), the sandbox
+  blocked workspace shell writes and left the network open; on `agy` 1.6.2 (2026-12-22), workspace
+  shell writes and `npm`/`node` succeed and outbound network is blocked (`curl` exits `6`), while
+  `git` still fails exit `128` on `~/.config/` gitconfig includes, and ADR-001 Decision 3 remains
+  in force until superseded.
 - **Proof comes from agy's own records.** Each conversation is one SQLite file:
   `~/.gemini/antigravity-cli/conversations/<id>.db`. `history.jsonl` is not written by print-mode
   runs. A job's key belongs to this repository, and the conversation id and turn are fields of the
@@ -32,8 +40,9 @@ nothing from it.
 - **No dependency on `agentic-sdlc`** at runtime (hub ADR-011). The plugin ships standalone, even
   though its own build runs under `agentic-sdlc`.
 
-The behaviour was measured against `agy` 1.4.2. If `agy --version` reports something newer, re-run
-the probes ADR-001 lists before relying on them.
+The behaviour was re-measured against `agy` 1.6.2 on 2026-12-22 (originally measured against `agy`
+1.4.2). If `agy --version` reports something newer, re-run the probes ADR-001 lists before relying
+on them.
 
 ## Lifecycle and docs
 

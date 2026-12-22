@@ -53,3 +53,34 @@ the anchor stale while FR-005 re-measured only its own interfaces on 1.5.6.
 
 `.agentic-sdlc/reports/FR-005-requirement-verdict.md` (the scope-changing finding);
 `agy --version` → `1.5.6`, measured 2026-11-11.
+
+Re-measured on 2026-12-22 against `agy` 1.6.2 (`agy --version` → `1.6.2`):
+
+- **Confirmed**: print-mode task execution (`--output-format stream-json` emitting `init`,
+  `step_update`, and `result` with `result.status` reading `SUCCESS`), `--conversation <id>` resume
+  appending to SQLite `~/.gemini/antigravity-cli/conversations/<conversation_id>.db` (`steps` keyed
+  by `idx`, user-input `step_type` 14 with readable prompt text in `step_payload`, `history.jsonl`
+  untouched), `init` omitting effort, `agy models` / `agy plugin list` / `agy mcp list`, default /
+  `accept-edits` / `auto` reporting `init.permission_mode` as `request-review` and running edits,
+  shell writes, and outbound `curl` without prompting, FR-003 cumulative `result.usage` and per-call
+  `agent_response` `DONE` sums (with `total_tokens === input_tokens + output_tokens` confirmed even
+  when `thinking_tokens > 0`), and `gemini-4-carbon` at `medium` and `low` effort.
+- **Divergences**:
+  - `--mode plan` now expands `/plan` via `init.expanded_commands` (`[{ name: "plan", type: "system" }]`)
+    as prompt-level guidance and no longer blocks `edit_file` at the tool or harness layer when
+    edits are explicitly requested, both with and without `--json-schema` (normal read-only review
+    prompts still leave the tree unchanged; tracked under BUG-006).
+  - Schema-constrained invocations emit `init.json_schema` and `result.json_schema`, end with a
+    `finish` tool step, report `result.num_turns` as `1` (originally `2` on 1.4.2), and write one
+    user-input step (`idx` 0) instead of two.
+  - `--sandbox` reversed on workspace shell writes, `npm`/`node` execution, direct `~/.gitconfig`
+    reads, and outbound network blocking (`curl` exits `6`), while `git` commands (`git config --global --list`,
+    `git add`, `git commit`) still fail exit `128` (`Operation not permitted`) when `~/.gitconfig`
+    includes a file under `~/.config/`.
+  - `agy acp` (stdio JSON-RPC server), `agy server` (shared local CLI server; print-mode runs leave
+    `agy server status` reporting `Status: inactive`), and account subcommands (`login`, `logout`,
+    `usage`) were added.
+  - `gemini-4-argon` and `gemini-3.8-flash` were removed from `agy models` and exit `1` when paired
+    with `--effort` (FR-003's live check is tracked under BUG-005); `agy models` currently lists
+    `gemini-4-neon`, `gemini-4-carbon`, `gemini-helium`, `gemini-4-hydrogen`, and
+    `gemini-pro-orchestrator` / `gemini-pro-orchestrator-neon`.

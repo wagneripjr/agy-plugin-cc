@@ -69,6 +69,12 @@ fresh `--print` turn with `--output-format stream-json --mode plan`, except the 
   `gemini-4-carbon`, the conversation id was unchanged, `result.status` read `SUCCESS`, and the
   turn's steps were appended to the same conversation file after the first turn's. A review
   follow-up across models (with `--mode plan`) was not probed.
+- Re-measured on 2026-12-22 against `agy` 1.6.2: `--model gemini-4-carbon` at `--effort medium` and
+  `--effort low` still succeed with `init.model` reading `gemini-4-carbon` and `result.status`
+  reading `SUCCESS`, and `init` still omits effort. Carbon at `low` under `--mode plan` also took a
+  `write_file` step into agy's brain directory (`~/.gemini/antigravity-cli/brain/<conversation_id>/`).
+  `gemini-4-argon` is now absent from `agy models` and rejected with exit `1` when paired with
+  `--effort`. BUG-002 completed the FR-001 and ADR-001 probe re-measurement on `agy` 1.6.2.
 
 ## Contract
 

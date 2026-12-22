@@ -22,28 +22,43 @@ framed by hub ADR-014, the runtime rule this repository adopts, and by hub ADR-0
 a tool, not SDLC machinery. It ships with no dependency on `agentic-sdlc` or the private overlay,
 while its own build runs under `agentic-sdlc`.
 
-Frozen at two anchors, both read 2026-10-19: `agy` 1.4.2 (model family `gemini-4-argon`) and
-`codex-plugin-cc` at `0630113` (plugin `codex` 1.0.7). If `agy --version` has moved, re-run the
-probes below and the ones ADR-001 records before building on them.
+Frozen at two anchors: `agy` 1.6.2 (re-measured 2026-12-22; originally `agy` 1.4.2 with model family
+`gemini-4-argon`, read 2026-10-19) and `codex-plugin-cc` at `0630113` (plugin `codex` 1.0.7, read
+2026-10-19). If `agy --version` has moved, re-run the probes below and the ones ADR-001 records
+before building on them.
 
 ## Frozen interfaces
 
-These are agy's own interfaces, which this repository does not own. They were measured on `agy`
-1.4.2, in addition to ADR-001's probes. The contract relies on them, and an implementation re-checks
-them if the engine moves.
+These are agy's own interfaces, which this repository does not own. They were re-measured on `agy`
+1.6.2 on 2026-12-22 (originally measured on `agy` 1.4.2 on 2026-10-19), in addition to ADR-001's
+probes. The contract relies on them, and an implementation re-checks them if the engine moves.
 
-- `--mode plan --json-schema <schema> --output-format stream-json` emits `init` (carrying
-  `init.model`) and a final `result` whose `structured_output` holds the schema object. It does not
-  edit the tree. Both legs therefore read the same event stream.
-- `result.status` reads `SUCCESS` on success. `result.num_turns` read 2 for a single
-  schema-constrained invocation, so it does not count invocations.
-- A conversation is the SQLite file `~/.gemini/antigravity-cli/conversations/<conversation_id>.db`.
-  Its `steps` table is keyed by `idx`, and a user-input step has `step_type` 14. One
-  schema-constrained invocation wrote two user-input steps, and only the first carried the prompt
-  text. The prompt text is stored readable inside that step's `step_payload`.
-- `init` does not report the effort. agy has no account command; `agy models` lists models only for
-  a usable account. `agy mcp list` and `agy plugin list` enumerate configured MCP servers and
-  installed plugins.
+- `--mode plan --json-schema <schema> --output-format stream-json` emits `init` carrying
+  `init.model`, `json_schema`, and `expanded_commands` (`[{ name: "plan", type: "system" }]`) while
+  still omitting effort, and emits a final `result` carrying `structured_output` and
+  `result.json_schema`. Both legs therefore read the same event stream. Originally on `agy` 1.4.2,
+  `--mode plan` did not edit the tree; on `agy` 1.6.2, `--mode plan` diverged to prompt-level
+  `/plan` expansion rather than a tool or harness write lock (`edit_file` succeeded and modified the
+  tree when edits were explicitly requested under `--mode plan`, both with and without
+  `--json-schema`, whereas normal read-only review prompts still leave the tree unchanged; tracked
+  under BUG-006).
+- `result.status` still reads `SUCCESS` on success. `result.num_turns` now reads `1` (originally
+  `2` on `agy` 1.4.2) for a single schema-constrained invocation, and the turn ends with a `finish`
+  tool step.
+- A conversation is confirmed to be the SQLite file
+  `~/.gemini/antigravity-cli/conversations/<conversation_id>.db`. Its `steps` table is keyed by
+  `idx`, a user-input step has `step_type` 14 with readable prompt text stored inside `step_payload`,
+  and `history.jsonl` remains untouched by print-mode runs. A schema-constrained invocation now
+  writes one user-input step (`idx` 0) instead of two (originally on `agy` 1.4.2 it wrote two
+  user-input steps, with only the first carrying the prompt text).
+- `init` still does not report the effort. `agy models` still lists models in columnar,
+  tab-separated output for a usable account, and `agy mcp list` and `agy plugin list` still
+  enumerate configured MCP servers and installed plugins. Diverging from `agy` 1.4.2 (which had no
+  account command), `agy` 1.6.2 adds account subcommands (`login`, `logout`, `usage`), removes
+  `gemini-4-argon` and `gemini-3.8-flash` from `agy models` and rejects them with exit `1` when
+  paired with `--effort`, and currently exposes Gemini 4 families `gemini-4-neon`,
+  `gemini-4-carbon`, `gemini-helium`, `gemini-4-hydrogen`, and `gemini-pro-orchestrator` /
+  `gemini-pro-orchestrator-neon`.
 
 ## Contract
 

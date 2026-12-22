@@ -60,6 +60,16 @@ the engine moves.
   `thinking_tokens` counts toward `total_tokens` is unverified: every probe call reported 0 thinking
   tokens.
 - `init` reports the model. It does not report the effort (FR-001).
+- Re-measured on 2026-12-22 against `agy` 1.6.2 (`gemini-4-carbon`, `--effort medium`, one fresh
+  turn followed by one turn resumed with `--conversation`): cumulative `result.usage` is confirmed
+  across all five categories (input 37 479 + 2 116 = 39 595, output 654 + 25 = 679, thinking
+  237 + 16 = 253, cache read 86 347 + 29 577 = 115 924, total 38 133 + 2 141 = 40 274), and
+  per-call `agent_response` `DONE` `usage` figures still sum exactly to each turn's growth (4 fresh
+  calls and 1 resumed call). The previously unverified thinking-token question is resolved on 1.6.2:
+  `total_tokens === input_tokens + output_tokens` holds even when `thinking_tokens > 0` (observed
+  with `thinking_tokens` 237, 16, and 3 524, where 64 829 + 3 876 = 68 705). Both `gemini-4-argon`
+  and `gemini-3.8-flash` are retired on `agy` 1.6.2; FR-003's live check still naming
+  `gemini-3.8-flash` is tracked under BUG-005.
 
 ## Contract
 

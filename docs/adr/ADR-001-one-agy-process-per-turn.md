@@ -26,22 +26,41 @@ The plugin makes Antigravity (`agy`) a delegation target beside Codex. The `code
 model and never the base: nothing is forked or copied from it. The operator also ruled that an
 agy-native route is preferred where one is better. The hub measured none better than print mode.
 
-The measurements were taken against `agy` 1.4.2 (model family `gemini-4-argon`) and
-`codex-plugin-cc` at `0630113` (plugin `codex` 1.0.7), both read 2026-10-19:
+The probes were re-measured against `agy` 1.6.2 on 2026-12-22 (originally measured against `agy`
+1.4.2 with model family `gemini-4-argon` alongside `codex-plugin-cc` at `0630113`, plugin `codex`
+1.0.7, both read 2026-10-19):
 
 - `agy -p <prompt> --output-format stream-json` completes a coding task headless. It emits `init`
   (model, cwd, tools, `permission_mode`), then `step_update` per step, then `result`
-  (`conversation_id`, `status`, `response`, `duration_seconds`, `num_turns`, `usage`).
-- `--conversation <id>` resumes with memory of prior turns, and the same conversation file gains steps.
-- `--mode plan` refuses edits. With no `--mode`, or with `accept-edits` or `auto`, `init.permission_mode` reads
-  `request-review`, and edits, shell commands and an outbound `curl` all ran without a prompt.
-- `--sandbox` lets the agent's edit tool write workspace files. Every shell write inside the
-  workspace fails with "operation not permitted", `git` cannot read `~/.gitconfig`, `npm` cannot
-  exec `node`, `/tmp` stays writable and the network stays open.
-- The only daemon is Remote Control, a browser-facing session relay. No JSON-RPC app-server is
-  advertised and no ACP flag exists.
+  (`conversation_id`, `status`, `response`, `duration_seconds`, `num_turns`, `usage`). Confirmed on
+  `agy` 1.6.2; `gemini-4-argon` and `gemini-3.8-flash` are now retired from `agy models` and
+  rejected when paired with `--effort`.
+- `--conversation <id>` resumes with memory of prior turns, and the same conversation file gains
+  steps while `history.jsonl` stays untouched by print-mode runs. Confirmed on `agy` 1.6.2.
+- Originally on `agy` 1.4.2, `--mode plan` refused edits; with no `--mode`, or with `accept-edits`
+  or `auto`, `init.permission_mode` read `request-review`, and edits, shell commands and an
+  outbound `curl` all ran without a prompt. On `agy` 1.6.2, default, `accept-edits`, and `auto`
+  still report `init.permission_mode` as `request-review` and default mode still runs edits, shell
+  writes, and outbound `curl` without prompting; however `--mode plan` diverged to prompt-level
+  `/plan` expansion via `init.expanded_commands` and no longer blocks `edit_file` at the tool or
+  harness layer when edits are explicitly requested (tracked under BUG-006).
+- Originally on `agy` 1.4.2, `--sandbox` let the agent's edit tool write workspace files, while
+  every shell write inside the workspace failed with "operation not permitted", `git` could not
+  read `~/.gitconfig`, `npm` could not exec `node`, `/tmp` stayed writable and the network stayed
+  open. On `agy` 1.6.2, `--sandbox` reversed: the edit tool and `/tmp` still write, workspace shell
+  writes now succeed, `npm` and `node` now execute, reading `~/.gitconfig` directly now succeeds,
+  and outbound network is now blocked (`curl` exits `6`); however `git` commands (`git config --global --list`,
+  `git add`, `git commit`) still fail with exit `128` (`Operation not permitted`) when
+  `~/.gitconfig` includes a file under `~/.config/`.
+- Originally on `agy` 1.4.2, the only daemon was Remote Control, a browser-facing session relay,
+  with no advertised JSON-RPC app-server and no ACP flag. On `agy` 1.6.2, daemons and protocols
+  diverged: `agy acp` (a stdio JSON-RPC server) and `agy server` (a shared local CLI server) now
+  exist, while print-mode runs leave `agy server status` reporting `Status: inactive`.
 - In `codex-plugin-cc`, the app-server client, the broker and `codex.mjs` make up 1 825 of the 5 341
   lines under `plugins/codex/scripts`, and all of them are Codex-specific.
+
+Decisions 1, 2 and 3 remain in force after the `agy` 1.6.2 re-measurement until an operator ADR
+supersedes them.
 
 ## Decision
 
@@ -69,7 +88,11 @@ The measurements were taken against `agy` 1.4.2 (model family `gemini-4-argon`) 
 
 - **POS-001**: No long-lived process to supervise, restart or leak. A job is one child process plus
   its record.
-- **POS-002**: Read-only review is enforced by the engine's mode, not by asking nicely in a prompt.
+- **POS-002**: Originally measured on `agy` 1.4.2, read-only review was enforced by the engine's
+  mode, not by asking nicely in a prompt. Re-measurement on `agy` 1.6.2 (2026-12-22) showed
+  `--mode plan` now expands `/plan` as prompt-level guidance and no longer blocks `edit_file` at
+  the tool or harness layer when edits are requested (tracked under BUG-006; Decision 2 remains in
+  force until an operator ADR supersedes it).
 - **POS-003**: Proof of a run lives in agy's own conversation file, which the plugin can check
   against the turn it reports.
 
@@ -78,8 +101,10 @@ The measurements were taken against `agy` 1.4.2 (model family `gemini-4-argon`) 
 - **NEG-001**: A task leg has no process-level containment. Pointing it at the wrong tree, or giving
   it a careless task text, can edit, execute and reach the network.
 - **NEG-002**: Each turn pays agy's startup cost, because nothing is kept warm.
-- **NEG-003**: The plan-mode guarantee holds only for as long as agy keeps refusing edits in plan mode. That is
-  measured on 1.4.2 and is not a contract agy publishes.
+- **NEG-003**: The plan-mode guarantee held only for as long as agy kept refusing edits in plan
+  mode. That was measured on `agy` 1.4.2 (2026-10-19) and was never a contract agy published; on
+  `agy` 1.6.2 (2026-12-22) this risk materialized, as `--mode plan` no longer blocks `edit_file` at
+  the tool or harness layer when edits are requested (BUG-006).
 
 ## Alternatives Considered
 
@@ -88,8 +113,10 @@ The measurements were taken against `agy` 1.4.2 (model family `gemini-4-argon`) 
 **Description**: Keep a long-lived agy process behind a broker, the way the `codex` plugin keeps
 `codex app-server`.
 
-**Rejected because**: agy advertises no app-server protocol. The only daemon is Remote Control, a
-browser relay. A broker would be machinery with nothing to drive.
+**Rejected because**: at the 2026-10-19 `agy` 1.4.2 measurement, agy advertised no app-server
+protocol and the only daemon was Remote Control, a browser relay, so a broker would have been
+machinery with nothing to drive. (On `agy` 1.6.2, `agy acp` and `agy server` now exist, while
+Decision 1 remains in force until an operator ADR supersedes it.)
 
 ### Alternative 2: Bidirectional stream-json (`--print= --input-format stream-json`)
 
@@ -102,8 +129,11 @@ multi-turn work through separate processes.
 
 **Description**: Use agy's sandbox as the containment for both legs.
 
-**Rejected because**: it blocks every shell write in the workspace, so builds, tests and git fail,
-and it still leaves the network open. It contains the wrong things.
+**Rejected because**: at the 2026-10-19 `agy` 1.4.2 measurement, it blocked every shell write in
+the workspace, so builds, tests and git failed, and it still left the network open, containing the
+wrong things. (On `agy` 1.6.2, workspace shell writes now succeed and outbound network is blocked,
+while `git` still fails exit `128` on `~/.config/` gitconfig includes; Decision 3 remains in force
+until an operator ADR supersedes it.)
 
 ### Alternative 4: Fork the `codex` plugin
 
