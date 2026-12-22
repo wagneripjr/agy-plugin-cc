@@ -1,5 +1,6 @@
-//status: Approved
+//status: Draft
 // sdlc-proves: FR-003
+// sdlc-proves: BUG-005
 import { join } from 'node:path';
 
 import { runFeature } from './lib/feature-runner.mjs';

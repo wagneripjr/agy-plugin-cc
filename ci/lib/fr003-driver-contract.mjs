@@ -1,4 +1,4 @@
-//status: Approved
+//status: Draft
 export const DRIVER_MODULES = Object.freeze({
   usage: Object.freeze({ path: 'ci/drivers/fr003-usage-driver.mjs', factory: 'createUsageDriver' }),
 });
@@ -66,7 +66,7 @@ export const STAND_IN_SETTINGS = Object.freeze({ model: 'stand-in-model-a', effo
 
 export const STAND_IN_OTHER_MODEL = 'stand-in-other-model';
 
-export const LIVE_SETTINGS = Object.freeze({ model: 'gemini-3.8-flash', effort: 'low' });
+export const LIVE_SETTINGS = Object.freeze({ model: 'gemini-4-hydrogen', effort: 'low' });
 
 export const PREVIOUS_RELEASE = 'v0.2.0';
 
