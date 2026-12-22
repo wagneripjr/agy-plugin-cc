@@ -54,3 +54,10 @@ Raised as a `scope-changing` finding during the round-1 BUG-002 spec review.
 
 `.agentic-sdlc/reports/BUG-002-review-verdict.md` (the `scope-changing` finding); `agy --version`
 → `1.6.2` and `agy --model gemini-3.8-flash --effort low` exit `1`, measured 2026-12-22.
+
+Resolution (2026-12-22, 4a commit 9def671, approved at 90c010c): `ci/lib/fr003-driver-contract.mjs:69`
+now sets LIVE_SETTINGS to { model: 'gemini-4-hydrogen', effort: 'low' }. Separately,
+`ci/test-fr003-acceptance.mjs:3` now carries // sdlc-proves: BUG-005. On 90c010c, the recorded 4b
+scoped run (`SDLC_TEST_REQS="BUG-005" node ci/test-fr003-acceptance.mjs`, 2026-12-22) returned
+`=== RESULTS: 47 passed, 0 failed, 0 errored ===` in 36s, including the `@live` scenario passing on
+installed `agy` 1.6.2 with `gemini-4-hydrogen` at effort `low`.

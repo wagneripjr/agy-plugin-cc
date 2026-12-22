@@ -68,8 +68,8 @@ the engine moves.
   calls and 1 resumed call). The previously unverified thinking-token question is resolved on 1.6.2:
   `total_tokens === input_tokens + output_tokens` holds even when `thinking_tokens > 0` (observed
   with `thinking_tokens` 237, 16, and 3 524, where 64 829 + 3 876 = 68 705). Both `gemini-4-argon`
-  and `gemini-3.8-flash` are retired on `agy` 1.6.2; FR-003's live check still naming
-  `gemini-3.8-flash` is tracked under BUG-005.
+  and `gemini-3.8-flash` are retired on `agy` 1.6.2; under BUG-005, FR-003's live check moved to
+  `gemini-4-hydrogen` at effort `low` and passed on `agy` 1.6.2.
 
 ## Contract
 
