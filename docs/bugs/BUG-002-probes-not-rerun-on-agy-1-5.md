@@ -1,7 +1,7 @@
 ---
 id: BUG-002
 type: Bug
-status: OPEN
+status: FIXED
 title: FR-001's and ADR-001's agy probes were not re-run after agy moved from 1.4.2 to 1.5.6
 description: FR-001 and ADR-001 require their probes to be re-run when agy --version moves, but the installed engine reached 1.5.6 with the anchors still at 1.4.2, so the frozen interfaces are unverified on the engine every run uses.
 home: FR-001
@@ -11,7 +11,7 @@ adrs: [ADR-001]
 ---
 # BUG-002: FR-001's and ADR-001's agy probes were not re-run after agy moved from 1.4.2 to 1.5.6
 
-**Status**: OPEN
+**Status**: FIXED
 **Severity**: Low
 **Found**: 2026-11-11
 **Version/build**: af7139b (plugin 0.4.0); agy 1.5.6
