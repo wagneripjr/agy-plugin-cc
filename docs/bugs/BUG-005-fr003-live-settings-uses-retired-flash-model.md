@@ -1,7 +1,7 @@
 ---
 id: BUG-005
 type: Bug
-status: OPEN
+status: FIXED
 title: FR-003's live acceptance check pins retired gemini-3.8-flash, which agy 1.6.2 rejects with --effort
 description: ci/lib/fr003-driver-contract.mjs pins LIVE_SETTINGS to gemini-3.8-flash at effort low, which agy 1.6.2 no longer lists and rejects with exit 1, breaking FR-003's @live scenario and the aggregate suite.
 home: FR-003
@@ -11,7 +11,7 @@ adrs: [ADR-001]
 ---
 # BUG-005: FR-003's live acceptance check pins retired gemini-3.8-flash, which agy 1.6.2 rejects with --effort
 
-**Status**: OPEN
+**Status**: FIXED
 **Severity**: Medium
 **Found**: 2026-12-22
 **Version/build**: b0a2f79 (plugin 0.5.0); agy 1.6.2
